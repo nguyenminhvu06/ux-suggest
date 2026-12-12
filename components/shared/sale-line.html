@@ -1,8 +1,12 @@
 <fieldset class="panel sale-line" data-id="{{id}}">
-  <legend>{{name}}</legend>
-  <p class="subtitle">Kệ: {{shelf}} · Kho: {{warehouse}} {{unit}}</p>
-  {{{totalField}}}
-  <label class="field"><span>Nơi lấy hàng</span><select name="source" aria-label="Nơi lấy hàng"><option value="shelf">Kệ</option><option value="warehouse">Kho</option><option value="both">Kệ và kho</option></select></label>
-  <div class="sale-split" hidden>{{{warehouseField}}}<p>Lấy từ kệ: <strong class="sale-shelf-count">0</strong> {{unit}}</p></div>
-  <button class="text-link" type="button" data-action="remove-sale" data-id="{{id}}">Bỏ sản phẩm</button>
+  <div class="sale-line-heading"><strong>{{name}}</strong><button class="icon-btn" type="button" data-action="remove-sale" data-id="{{id}}" aria-label="Bỏ {{name}}">{{{closeIcon}}}</button></div>
+  <p class="sale-stock">Kệ: {{shelf}} · Kho: {{warehouse}} {{unit}}</p>
+  <div class="sale-source" role="group" aria-label="Nơi lấy hàng">
+    <button type="button" data-action="sale-source" data-value="shelf" aria-pressed="false">Kệ</button><button type="button" data-action="sale-source" data-value="warehouse" aria-pressed="false">Kho</button><button type="button" data-action="sale-source" data-value="both" aria-pressed="false">Kệ và kho</button>
+  </div>
+  <div class="sale-quantities">
+    <label class="sale-quantity sale-single"><span class="sale-single-label">Số lượng từ kệ</span><input name="total" aria-label="Số lượng bán" type="number" min="1" step="1" value="{{total}}"></label>
+    <label class="sale-quantity sale-shelf" hidden><span>Từ kệ</span><input name="shelf" aria-label="Số lấy từ kệ" type="number" min="1" step="1" value="{{shelfAmount}}"></label>
+    <label class="sale-quantity sale-warehouse" hidden><span>Từ kho</span><input name="warehouse" aria-label="Số lấy từ kho" type="number" min="1" step="1" value="{{warehouseAmount}}"></label>
+  </div>
 </fieldset>

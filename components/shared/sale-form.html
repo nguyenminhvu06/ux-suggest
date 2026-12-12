@@ -1,7 +1,8 @@
 <form data-form="sale" class="form-stack">
-  <label class="field"><span>Tìm sản phẩm</span><input name="saleSearch" type="search" placeholder="Nhập tên sản phẩm…" autocomplete="off"></label>
-  <label class="field"><span>Sản phẩm</span><select name="product" aria-label="Sản phẩm cần ghi nhận">{{{options}}}</select></label>
-  <button class="secondary" type="button" data-action="add-sale">Thêm vào lượt bán</button>
+  <div class="sale-search-area">
+    <div class="search-box">{{{searchIcon}}}<input name="saleSearch" type="search" aria-label="Tìm sản phẩm để bán" placeholder="Tìm tên sản phẩm…" autocomplete="off" aria-controls="sale-suggestions"><button class="icon-btn" type="button" data-action="start-sale-scan" aria-label="Quét mã sản phẩm">{{{scanIcon}}}</button></div>
+    <div id="sale-suggestions" class="sale-suggestions" hidden></div>
+  </div>
   <div id="sale-lines" class="form-stack">{{{lines}}}</div>
   <p class="field-error" id="form-error" role="alert"></p>
   <div class="sale-checkout"><p id="sale-summary" aria-live="polite"></p><button class="primary" type="submit">Xác nhận bán hàng</button></div>

@@ -149,6 +149,7 @@ check('Category row scrolls to last item',await evaluate('(()=>{const row=docume
 await evaluate('document.querySelector(".category[data-value=\\"Sữa\\"]").click()');
 check('Milk category contains only milk products',await evaluate('filteredProducts().length===3 && filteredProducts().every(p=>p.category==="Sữa")'));
 check('Home and filters use the same categories',await evaluate('document.querySelectorAll(".chip").length===productCategories.length+1'));
+check('Filtering preserves strip DOM, scroll and focus',await evaluate('(()=>{const strip=document.querySelector(".filters"),input=document.querySelector(".search-box input");strip.scrollLeft=strip.scrollWidth;const x=strip.scrollLeft,chip=strip.querySelector("[data-value=\\"Chăm sóc cá nhân\\"]");chip.focus({preventScroll:true});chip.click();return strip===document.querySelector(".filters")&&input===document.querySelector(".search-box input")&&Math.abs(strip.scrollLeft-x)<1&&document.activeElement===chip&&state.category==="Chăm sóc cá nhân"})()'));
 await evaluate('(async()=>{applyAccount(await Auth.login({phone:"0300000000",password:"admin123"}));go("edit",{product:"hao"})})()');
 check('Product editor offers all categories',await evaluate('document.querySelector("[name=category]").options.length===7'));
 await evaluate('document.querySelector("[name=category]").value="Đồ ăn vặt";document.querySelector("[data-form=product-edit]").requestSubmit();go("search",{query:"",category:"Đồ ăn vặt"})');
@@ -156,9 +157,9 @@ check('Editing category updates filter results',await evaluate('filteredProducts
 await evaluate('go("search",{query:"",category:"Chăm sóc cá nhân"})');
 check('Empty category has helpful empty state',await evaluate('!document.querySelector(".product-row") && !!document.querySelector(".empty")'));
 await evaluate('go("home");document.querySelector("[data-action=scan]").click()');
-check('Scan fallback has no manual barcode input',await evaluate('document.querySelector("dialog").open && !document.querySelector("dialog input") && !document.querySelector("[data-form=barcode]")'));
-await evaluate('document.querySelector("[data-action=scan-search]").click()');
-check('Scan fallback focuses product-name search',await evaluate('state.page==="search" && !document.querySelector("dialog").open && document.activeElement===document.querySelector(".search-box input")'));
+check('Search opens shared scanner page',await evaluate('state.page==="scanner" && scanPurpose==="search" && location.pathname.endsWith("quetma.html")'));
+await evaluate('products.find(p=>p.id==="vina").barcode="TEST-VINA";receiveBarcode("TEST-VINA")');
+check('Search scan returns matching results',await evaluate('state.page==="search" && state.query==="Sữa Vinamilk" && !!document.querySelector(".product-row")'));
 await evaluate('setRole("owner");go("map-edit")');
 check('Map save disabled before changes',await evaluate('document.querySelector("[data-action=save-map]").disabled'));
 await evaluate('document.querySelector("[data-action=resize-map][data-key=rows][data-value=\\"1\\"]").click();go("home")');

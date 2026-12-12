@@ -12,11 +12,43 @@
     "passed": true
   },
   {
+    "name": "Search suggestion adds directly without select",
+    "passed": true
+  },
+  {
     "name": "Repeated product increments quantity instead of duplicating",
     "passed": true
   },
   {
-    "name": "Split source shows computed shelf quantity",
+    "name": "List cards are summaries only",
+    "passed": true
+  },
+  {
+    "name": "Both sources show two compact quantity inputs",
+    "passed": true
+  },
+  {
+    "name": "Save edit returns to list",
+    "passed": true
+  },
+  {
+    "name": "Back discards quantity draft",
+    "passed": true
+  },
+  {
+    "name": "Shared scanner has its own page",
+    "passed": true
+  },
+  {
+    "name": "Sales scan stays on scanner",
+    "passed": true
+  },
+  {
+    "name": "Back returns to sales list",
+    "passed": true
+  },
+  {
+    "name": "Compact card stays within content width",
     "passed": true
   },
   {

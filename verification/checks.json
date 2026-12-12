@@ -345,6 +345,14 @@
       "passed": true
     },
     {
+      "name": "Direct page entry: quetma.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: suadongban.html",
+      "passed": true
+    },
+    {
       "name": "Component cache contains only HTML fragments",
       "passed": true
     },
@@ -521,6 +529,10 @@
       "passed": true
     },
     {
+      "name": "Filtering preserves strip DOM, scroll and focus",
+      "passed": true
+    },
+    {
       "name": "Product editor offers all categories",
       "passed": true
     },
@@ -533,11 +545,11 @@
       "passed": true
     },
     {
-      "name": "Scan fallback has no manual barcode input",
+      "name": "Search opens shared scanner page",
       "passed": true
     },
     {
-      "name": "Scan fallback focuses product-name search",
+      "name": "Search scan returns matching results",
       "passed": true
     },
     {
