@@ -28,6 +28,14 @@
     "passed": true
   },
   {
+    "name": "Home shopping shortcut shows correct count",
+    "passed": true
+  },
+  {
+    "name": "Home shortcut opens shopping list",
+    "passed": true
+  },
+  {
     "name": "List persists",
     "passed": true
   },

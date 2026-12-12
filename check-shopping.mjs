@@ -7,6 +7,7 @@ const checks=await run(`(()=>{
   shopping=[];go('shopping');ok('Empty shopping list',!!document.querySelector('.empty'));
   for(const id of ['vina','th','hao']){go('product',{product:id});document.querySelector('[data-action=add-shopping]').click()}
   ok('Add three products',shopping.length===3);go('shopping');ok('Shopping list has no quantity inputs',!document.querySelector('.shopping-items input'));go('product',{product:'vina'});document.querySelector('[data-action=add-shopping]').click();ok('Duplicate does not add quantity or duplicate item',shopping.length===3);ok('Toast opens shopping list',!!document.querySelector('#toast [data-page=shopping]'));ok('Detail has shopping entry',!!document.querySelector('.shopping-entry'));go('search');ok('Search has shopping entry',!!document.querySelector('.shopping-entry'));
+  go('home');ok('Home shopping shortcut shows correct count',document.querySelector('.home-title-row .shopping-count').textContent==='3');document.querySelector('.home-title-row .shopping-entry').click();ok('Home shortcut opens shopping list',state.page==='shopping');
   loadData();ok('List persists',shopping.length===3);
   const before=products.map(p=>[p.id,p.shelfQty,p.warehouseQty]);go('shopping-route');ok('Same shelf grouped',shoppingRoute.stops.length===2);
   ok('Finite route paths',shoppingRoute.stops.every(s=>s.points.length>1)&&Number.isFinite(shoppingRoute.distance));

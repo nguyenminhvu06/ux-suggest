@@ -140,7 +140,7 @@ function productRow(p,mode='search') {
   return component("shared/product-card", { productId: p.id, buttonLabel: escapeHTML(p.name), image: p.image, imageAlt: escapeHTML(p.name), name: escapeHTML(p.name), details: mode==='search'?component("shared/product-location-stock", { location: position(p), stockClass: p.stock?'':'out', stockLabel: Inventory.label(p) }):component("shared/product-price-location", { price: price(p), stockClass: p.stock?'stock':'out', stockLabel: Inventory.label(p), location: position(p) }), actions: actions });
 }
 function renderHome() {
-  return component('screens/home', {searchBox:searchBox(),categories:productCategories.map(({name,icon})=>component('shared/category-card',{category:name,imageName:icon,label:name})).join(''),historyRows:historyItems.length?historyItems.slice(0,3).map(historyRow).join(''):empty('Chưa có lịch sử tìm kiếm','Các sản phẩm bạn mở sẽ xuất hiện tại đây.')});
+  return component('screens/home', {shoppingEntry:component('shared/shopping-entry',{icon:icon('cart'),count:shopping.length}),searchBox:searchBox(),categories:productCategories.map(({name,icon})=>component('shared/category-card',{category:name,imageName:icon,label:name})).join(''),historyRows:historyItems.length?historyItems.slice(0,3).map(historyRow).join(''):empty('Chưa có lịch sử tìm kiếm','Các sản phẩm bạn mở sẽ xuất hiện tại đây.')});
 }
 function reportCard(r) {
   const selected = state.report===r.id;
