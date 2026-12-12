@@ -4,6 +4,7 @@ window.Inventory = (() => {
   function migrate(data){
     data.movements ||= [];
     for(const p of data.products){
+      p.saleStatus=p.saleStatus==='stopped'?'stopped':'active';
       p.shelfQty=Number.isSafeInteger(p.shelfQty)?p.shelfQty:(p.stock===false?0:12);
       p.warehouseQty=Number.isSafeInteger(p.warehouseQty)?p.warehouseQty:(p.stock===false?0:24);
       p.updatedAt ||= new Date().toISOString();p.stock=p.shelfQty+p.warehouseQty>0;
@@ -20,6 +21,7 @@ window.Inventory = (() => {
       const p=next.products.find(p=>p.id===line.id);if(!p)throw Error('Sản phẩm không còn tồn tại.');
       const before={shelfQty:p.shelfQty,warehouseQty:p.warehouseQty};
       if(type==='sale'){
+        if(p.saleStatus==='stopped')throw Error(`${p.name}: sản phẩm đang ngừng bán.`);
         const total=quantity(line.total);if(!total)throw Error('Số lượng bán phải lớn hơn 0.');
         if(!['shelf','warehouse','both'].includes(line.source))throw Error('Chọn nơi lấy hàng.');
         const warehouse=line.source==='warehouse'?total:line.source==='both'?quantity(line.warehouse):0;

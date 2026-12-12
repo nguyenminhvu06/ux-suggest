@@ -100,7 +100,7 @@ Muốn thêm component: tạo file `.html`, thêm tên vào `component-manifest.
 ## Bản đồ và vai trò
 
 - Khởi đầu là khách chưa đăng nhập. Khách và khách đã đăng nhập chỉ xem bản đồ, không được vào màn chỉnh sửa hoặc dùng thao tác thay đổi số hàng/cột.
-- Tab **Bản đồ** luôn mở tổng quan, không tự chọn sản phẩm hay hiển thị lộ trình. Chạm kệ để xem sản phẩm tại kệ.
+- Tab **Bản đồ** luôn mở tổng quan, không tự chọn sản phẩm hay hiển thị lộ trình. Chạm kệ mở chú thích nhỏ cạnh kệ, hiển thị mã kệ, số mặt và số tầng. Chạm ra ngoài, bấm lại kệ hoặc nhấn Escape để đóng.
 - Nút **Chỉ đường đến sản phẩm** trên chi tiết mở chế độ chỉ đường với sản phẩm đích và URL riêng. Đổi sản phẩm sẽ đổi đường và kệ đích; nút Dừng chỉ đường trở về tổng quan.
 - Chủ cửa hàng có nút Chỉnh sửa bản đồ; thay đổi hàng/cột được dùng chung trong tổng quan và chỉ đường của tab hiện tại.
 - Để thử chủ cửa hàng: đăng nhập **0300000000 / admin123**. Không có lựa chọn role khi đăng nhập. Tài khoản mới luôn là `customer`.
@@ -117,11 +117,11 @@ Khung app cao đúng `100dvh`, kể cả khi xem trên desktop. Nội dung `#scr
 
 ## Kệ vật lý và vị trí sản phẩm
 
-- `shelves.js` quản lý kệ độc lập: ID cố định, mã, tâm x/y, kích thước theo % mặt bằng, hướng 0/90°, một/hai mặt, số tầng từng mặt. Không có khoang. Mặt A/B đi theo hướng xoay của kệ.
+- `shelves.js` quản lý kệ độc lập: ID cố định, mã, tâm x/y, kích thước theo % mặt bằng, hướng 0/90/180/270°, một/hai mặt, số tầng từng mặt. Không có khoang. Mặt A/B đi theo hướng xoay của kệ.
 - Sản phẩm liên kết `shelfId + face + floor`, hiển thị Kệ · Mặt · Tầng, tầng đếm từ dưới lên. Mã kệ không phụ thuộc hàng/cột. Di chuyển kệ không thay ID hoặc liên kết hàng.
 - Dữ liệu cũ tự chuyển sang kệ có ID, mặc định mặt A nếu chưa khai báo; dữ liệu mới có mẫu cả A/B. Không phải reset tài khoản. Form sản phẩm chọn Kệ → Mặt → Tầng phụ thuộc, nhập trực tiếp tồn kệ/kho và đơn vị tính.
 - Kích thước: `width` là chiều sâu, `height` là chiều dài; chiều dài ≥ chiều sâu ≥ một ô lưới (2% mặt bằng). Hai mặt A/B nằm dọc cạnh chiều dài. Kệ vuông giữ hướng A/B, resize không tự xoay. Form nhập số nguyên ô; dữ liệu init và kệ mới bám grid, kệ mới tìm chỗ trống. Hai cạnh chạm nhau không tính chồng.
-- Chỉnh bản đồ: chạm chọn ngay, kéo để di chuyển; double-click chuyển Move/Resize, kéo một trong bốn điểm tròn để resize, góc đối diện giữ cố định; nút Xoay 90° đổi hướng. Resize chặn tại hình vuông, không cho chiều sâu vượt chiều dài. Chỉnh kích thước, hướng xoay, số mặt/tầng; thêm/xóa kệ, Lưu/Hủy bản nháp. Chặn chồng kệ, vượt biên, xóa kệ có hàng, làm mất mặt/tầng có hàng hoặc chặn lối tiếp cận.
+- Chỉnh bản đồ: chạm chọn ngay, kéo để di chuyển; double-click chuyển Move/Resize, kéo một trong bốn điểm tròn để resize, góc đối diện giữ cố định; nút xoay theo chu kỳ 0° → 90° → 180° → 270° → 0°. Ở 180° và 270°, mặt A/B đổi phía so với 0° và 90°; đường chỉ dẫn đi theo đúng mặt kệ. Resize chặn tại hình vuông, không cho chiều sâu vượt chiều dài. Chỉnh kích thước, hướng xoay, số mặt/tầng; thêm/xóa kệ, Lưu/Hủy bản nháp. Chặn chồng kệ, vượt biên, xóa kệ có hàng, làm mất mặt/tầng có hàng hoặc chặn lối tiếp cận.
 - `routing.js` xây visibility graph quanh hình chữ nhật kệ (có khoảng hở), Dijkstra cho đoạn đi; tối ưu thứ tự ghé <=12 điểm, gợi ý gần nhất nếu nhiều hơn. Điểm dừng là Kệ + Mặt, dùng chung cho một món và danh sách. Không đi xuyên kệ. Đây là hình học sơ đồ, chưa quy đổi mét hay mô hình kích thước cơ thể người.
 - Kiểm tra `check-physical-shelves.mjs` xác minh chuyển dữ liệu, lưu trực tiếp tồn, mặt/tầng, di chuyển/xoay giữ liên kết, chặn xóa kệ có hàng, hai mặt cùng kệ là hai điểm dừng. Các test grid cũ trong `check-browser.mjs` cần được chuyển sang hình học mới trước khi dùng làm bộ kiểm thử đầy đủ.
 

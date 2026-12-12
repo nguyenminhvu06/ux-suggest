@@ -33,7 +33,7 @@ window.Shelves=(()=>{
     }
     return null;
   }
-  function rect(s){const w=s.rotation===90?s.height:s.width,h=s.rotation===90?s.width:s.height;return {left:s.x-w/2,right:s.x+w/2,top:s.y-h/2,bottom:s.y+h/2};}
+  function rect(s){const horizontal=s.rotation%180===90,w=horizontal?s.height:s.width,h=horizontal?s.width:s.height;return {left:s.x-w/2,right:s.x+w/2,top:s.y-h/2,bottom:s.y+h/2};}
   function snapPosition(s,x,y,layout=[]){
     const r=rect(s),w=r.right-r.left,h=r.bottom-r.top;
     const snapEdge=v=>2+Math.round((v-2)/GRID)*GRID;
@@ -51,7 +51,13 @@ window.Shelves=(()=>{
   }
   const faces=s=>s.faceCount===1?['A']:['A','B'];
   const floors=(s,face)=>face==='B'?s.floorsB:s.floorsA;
-  function target(s,face){const r=rect(s);return s.rotation===90?{x:s.x,y:face==='B'?r.bottom+2:r.top-2}:{x:face==='B'?r.right+2:r.left-2,y:s.y};}
+  function target(s,face){
+    const r=rect(s);
+    if(s.rotation===90)return {x:s.x,y:face==='B'?r.bottom+2:r.top-2};
+    if(s.rotation===270)return {x:s.x,y:face==='B'?r.top-2:r.bottom+2};
+    const right=s.rotation===180?face!=='B':face==='B';
+    return {x:right?r.right+2:r.left-2,y:s.y};
+  }
   function migrate(data){
     const legacy=!Array.isArray(data.shelves);
     if(legacy)data.shelves=seed(data.rows||3,data.cols||3);
@@ -83,7 +89,7 @@ window.Shelves=(()=>{
     if(!layout.length)errors.push('Cần ít nhất một kệ trên bản đồ.');
     for(const s of layout){
       if(!s.id||ids.has(s.id)||!s.code?.trim()||codes.has(s.code))errors.push('Mã và ID kệ phải duy nhất.');ids.add(s.id);codes.add(s.code);
-      if(!['x','y','width','height'].every(k=>Number.isFinite(s[k]))||s.width<GRID||s.height<GRID||![0,90].includes(s.rotation)){errors.push(`Kệ ${s.code}: kích thước hoặc hướng xoay không hợp lệ.`);continue;}
+      if(!['x','y','width','height'].every(k=>Number.isFinite(s[k]))||s.width<GRID||s.height<GRID||![0,90,180,270].includes(s.rotation)){errors.push(`Kệ ${s.code}: kích thước hoặc hướng xoay không hợp lệ.`);continue;}
       if(s.width>s.height+EPS)errors.push(`Kệ ${s.code}: chiều dài phải lớn hơn hoặc bằng chiều sâu.`);
       const r=rect(s);if(![s.width,s.height,r.left,r.top].every(onGrid))errors.push(`Kệ ${s.code}: vị trí và kích thước phải theo ô lưới.`);
       if(r.left<2-EPS||r.right>98+EPS||r.top<2-EPS||r.bottom>90+EPS)errors.push(`Kệ ${s.code} phải nằm trong cửa hàng và không che lối vào.`);

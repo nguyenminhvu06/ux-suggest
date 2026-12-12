@@ -58,6 +58,7 @@ window.UI = (() => {
         for (const attr of node.attributes) if (attr.name !== 'type') link.setAttribute(attr.name,attr.value);
         const route = window.pageRoutesForUI?.[original.dataset.page];
         link.href = route ? new URL(`page/${route}.html`,document.baseURI).href : '#';
+        if(route&&original.dataset.stockFilter){const url=new URL(link.href);url.searchParams.set('stock',original.dataset.stockFilter);link.href=url.href;}
         link.classList.add('ui-link');
         link.dataset.ui = 'link';
         link.append(...original.childNodes);

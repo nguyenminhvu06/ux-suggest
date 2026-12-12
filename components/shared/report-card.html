@@ -1,1 +1,7 @@
-<button class="report-card {{{className}}}" data-action="select-report" data-id="{{{reportId}}}" aria-pressed="{{{selected}}}"><strong>{{{name}}}</strong><p><b>Khách báo:</b> {{{reason}}}</p><p><b>Thời gian:</b> {{{day}}} · {{{time}}}</p>{{{details}}}{{{status}}}</button>
+<article class="panel shelf-check-card">
+  <div class="shelf-check-top"><span class="report-state {{statusClass}}">{{status}}</span><time>{{time}}</time></div>
+  <div class="shelf-check-product"><img src="{{image}}" alt=""><div><strong data-variant="label">{{name}}</strong><p data-variant="caption">Khách không thấy sản phẩm trên kệ</p><p data-variant="caption">{{location}}</p></div>{{{editAction}}}</div>
+  <p class="shelf-check-stock" data-variant="caption">{{stock}}</p>
+  <div class="shelf-check-actions">{{{completeAction}}}</div>
+  <p class="shelf-check-completion" data-variant="caption">{{completion}}</p>
+</article>
