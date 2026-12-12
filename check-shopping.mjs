@@ -8,6 +8,8 @@ const checks=await run(`(()=>{
   for(const id of ['vina','th','hao']){go('product',{product:id});document.querySelector('[data-action=add-shopping]').click()}
   ok('Add three products',shopping.length===3);go('shopping');ok('Shopping list has no quantity inputs',!document.querySelector('.shopping-items input'));go('product',{product:'vina'});document.querySelector('[data-action=add-shopping]').click();ok('Duplicate does not add quantity or duplicate item',shopping.length===3);ok('Toast contains no clickable link',!document.querySelector('#toast a'));ok('Detail has shopping entry',!!document.querySelector('.shopping-entry'));go('search');ok('Search has shopping entry',!!document.querySelector('.shopping-entry'));
   go('home');ok('Home shopping shortcut shows correct count',document.querySelector('.home-title-row .shopping-count').textContent==='3');document.querySelector('.home-title-row .shopping-entry').click();ok('Home shortcut opens shopping list',state.page==='shopping');
+  ok('Add more is secondary and route is primary',document.querySelector('[data-action=shopping-add-more]').classList.contains('secondary')&&document.querySelector('[data-action=start-shopping-route]').classList.contains('primary'));
+  state.query='Sữa';state.category='Sữa';document.querySelector('[data-action=shopping-add-more]').click();ok('Add more opens unfiltered empty search',state.page==='search'&&state.query===''&&state.category==='Tất cả');
   loadData();ok('List persists',shopping.length===3);
   const before=products.map(p=>[p.id,p.shelfQty,p.warehouseQty]);go('shopping-route');ok('Same shelf grouped',shoppingRoute.stops.length===2);
   ok('Finite route paths',shoppingRoute.stops.every(s=>s.points.length>1)&&Number.isFinite(shoppingRoute.distance));

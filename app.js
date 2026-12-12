@@ -164,7 +164,7 @@ function renderSearch() {
 }
 function renderProduct() {
   const p=currentProduct(); if(!p)return empty('Không tìm thấy sản phẩm','Sản phẩm không còn trong danh sách.');
-  return component("screens/product", { productId:p.id, header: shoppingHeader('Chi tiết sản phẩm'), image: p.image, imageAlt: escapeHTML(p.name), name: escapeHTML(p.name), description: escapeHTML(p.description), price: p.price.toLocaleString('vi-VN'), unit: p.unit, stockClass: p.stock?'':'out', stockLabel: Inventory.label(p), pinIcon: icon('pin'), location: position(p), shelfQty:p.shelfQty,warehouseQty:p.warehouseQty,updatedAt:new Date(p.updatedAt).toLocaleString('vi-VN'),mapButton: p.stock?primary(p.shelfQty>0?'Chỉ đường đến sản phẩm':'Xem vị trí kệ','directions',`data-id="${p.id}"`):primary('Tìm sản phẩm khác','go','data-page="home"'), saved: saved.has(p.id), saveLabel: saved.has(p.id)?'Đã lưu':'Lưu' });
+  return component("screens/product", { productId:p.id, header: shoppingHeader('Chi tiết sản phẩm'), image: p.image, imageAlt: escapeHTML(p.name), name: escapeHTML(p.name), description: escapeHTML(p.description), price: p.price.toLocaleString('vi-VN'), unit: p.unit, stockClass: p.stock?'':'out', stockLabel: Inventory.label(p), pinIcon: icon('pin'), location: position(p), shelfQty:p.shelfQty,warehouseQty:p.warehouseQty,updatedAt:new Date(p.updatedAt).toLocaleString('vi-VN'),mapButton: p.stock?primary(p.shelfQty>0?'Chỉ đường đến sản phẩm':'Xem vị trí kệ','directions',`data-id="${p.id}"`):primary('Tìm sản phẩm khác','go','data-page="home"'), saveButton:state.role==='owner'?'':UI.render('button',{text:saved.has(p.id)&&state.role==='customer'?'Đã lưu':'Lưu',className:'secondary',attributes:{'data-action':'save','aria-label':'Lưu sản phẩm để mua sau','aria-pressed':state.role==='customer'&&saved.has(p.id)}}) });
 }
 function menuRow(name,ico,page) {return component("shared/menu-row", { page: page, icon: icon(ico), label: name, chevronIcon: icon('chevron','end') });}
 function renderAccount() {
@@ -174,7 +174,7 @@ function renderAccount() {
 function shoppingAvailability(p){return p.shelfQty>0?'Có hàng trên kệ':p.warehouseQty>0?'Kệ trống · Còn trong kho, cần nhân viên hỗ trợ.':'Hết hàng · Chưa thể lấy sản phẩm.';}
 function renderShopping(){
   const items=shopping.map(item=>{const p=products.find(p=>p.id===item.id);return p?component('shared/shopping-item',{id:p.id,name:p.name,image:p.image,location:position(p),availability:(item.picked?'Đã đánh dấu lấy · ':'')+shoppingAvailability(p,item),closeIcon:icon('close')}):empty('Sản phẩm không còn kinh doanh','Bỏ sản phẩm này để tiếp tục.',UI.render('button',{text:'Bỏ sản phẩm',attributes:{'data-action':'remove-shopping','data-id':item.id}}));}).join('');
-  return component('screens/shopping',{header:header('Danh sách mua sắm',true),items:items||empty('Danh sách đang trống','Tìm sản phẩm và thêm các món bạn muốn lấy.'),actions:primary('Thêm sản phẩm','go','data-page="home"')+(shopping.some(i=>!i.picked)?primary('Xem lộ trình lấy hàng','start-shopping-route'):'')});
+  return component('screens/shopping',{header:header('Danh sách mua sắm'),items:items||empty('Danh sách đang trống','Tìm sản phẩm và thêm các món bạn muốn lấy.'),actions:UI.render('button',{text:'Thêm sản phẩm',className:'secondary',attributes:{'data-action':'shopping-add-more'}})+(shopping.some(i=>!i.picked)?primary('Xem lộ trình lấy hàng','start-shopping-route'):'')});
 }
 function renderShoppingRoute(){
   const remaining=shopping.filter(i=>!i.picked),valid=remaining.map(i=>products.find(p=>p.id===i.id)).filter(p=>p&&p.shelfQty>0);
@@ -285,7 +285,7 @@ function refreshSaleSources(){
     if(!saleLines.length)$('#sale-lines').innerHTML=empty('Chưa có sản phẩm','Tìm tên hoặc quét mã để thêm vào lượt bán.');
   }
   const summary=$('#sale-summary');
-  if(summary)summary.textContent=`${saleLines.length} sản phẩm · ${saleLines.reduce((sum,l)=>sum+(Number(l.total)||0),0)} đơn vị`;
+  if(summary){summary.hidden=!saleLines.length;summary.textContent=saleLines.length?`${saleLines.length} sản phẩm · ${saleLines.reduce((sum,l)=>sum+(Number(l.total)||0),0)} đơn vị`:'';}
   const submit=$('[data-form=sale] [type=submit]');if(submit)submit.disabled=!saleLines.length;
 }
 function renderInventory(){
@@ -470,6 +470,7 @@ document.addEventListener('click',event=>{
     addSaleProduct(id);$('[name=saleSearch]').value='';$('#sale-suggestions').hidden=true;$('[name=saleSearch]').focus();return;
   }
   if(action==='inventory-tab'){syncSaleLines();inventoryTab=value;render();return;}
+  if(action==='shopping-add-more'){go('search',{query:'',category:'Tất cả'});return;}
   if(action==='add-shopping'){
     const item=shopping.find(i=>i.id===id);if(!item)shopping.push({id,picked:false});
     invalidateShoppingRoute();saveData();
@@ -514,7 +515,7 @@ document.addEventListener('click',event=>{
   if(action==='select-report'){state.report=id;render();return;}
   if(action==='report-tab'){state.reportTab=value;render();return;}
   if(action==='report-edit'){const r=reports.find(r=>r.id===state.report&&!r.done)||reports.find(r=>!r.done);if(r){uploadImage='';go('edit',{product:r.product,editingReport:r.id});}return;}
-  if(action==='save'){const p=currentProduct();if(saved.has(p.id)){saved.delete(p.id);toast('Đã bỏ lưu sản phẩm');}else{saved.add(p.id);toast('Đã lưu sản phẩm');}render();return;}
+  if(action==='save'){if(state.role==='owner')return;if(state.role!=='customer'){go('login');toast('Đăng nhập tài khoản khách hàng để lưu sản phẩm mua sau.');return;}const p=currentProduct();if(saved.has(p.id)){saved.delete(p.id);toast('Đã bỏ lưu sản phẩm');}else{saved.add(p.id);toast('Đã lưu sản phẩm');}render();return;}
   if(action==='unsave'){saved.delete(id);render();toast('Đã bỏ lưu sản phẩm');return;}
   if(action==='edit'){uploadImage='';go('edit',{product:id,editingReport:null});return;}
   if(action==='add'){uploadImage='';go('add',{editingReport:null});return;}

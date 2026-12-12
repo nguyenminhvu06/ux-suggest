@@ -37,6 +37,14 @@
       "passed": true
     },
     {
+      "name": "Owner has no save-for-later button",
+      "passed": true
+    },
+    {
+      "name": "Guest save requires login",
+      "passed": true
+    },
+    {
       "name": "Unsave updates saved list",
       "passed": true
     },

@@ -48,7 +48,10 @@ await evaluate('document.querySelector("[name=query]").value="Sữa";document.qu
 check('Search returns three milk products',await evaluate('document.querySelectorAll(".product-row").length===3'));
 await evaluate('document.querySelector("[data-action=product][data-id=vina]").click()');
 check('Product detail',await evaluate('document.querySelector("h2").textContent==="Sữa Vinamilk"'));
-await evaluate('document.querySelector("[data-action=save]").click();go("saved")');
+check('Owner has no save-for-later button',await evaluate('!document.querySelector("[data-action=save]")'));
+await evaluate('setRole("guest");render();document.querySelector("[data-action=save]").click()');
+check('Guest save requires login',await evaluate('state.page==="login"'));
+await evaluate('setRole("customer");go("product",{product:"vina"});document.querySelector("[data-action=save]").click();go("saved")');
 check('Unsave updates saved list',await evaluate('document.querySelectorAll(".product-row").length===3'));
 await evaluate('document.querySelector("nav [data-page=home]").click();document.querySelector("[data-action=history-item][data-id=vina]").click();document.querySelector("[data-action=feedback]").click()');
 check('Feedback modal opens',await evaluate('document.querySelector("dialog").open'));
@@ -56,7 +59,7 @@ await evaluate('document.querySelector("dialog textarea").value="Kiểm tra vị
 check('Submit feedback closes dialog',await evaluate('!document.querySelector("dialog").open'));
 await evaluate('document.querySelector("nav [data-page=map]").click()');
 check('Map shelves',await evaluate('document.querySelectorAll(".shelf").length===9'));
-await evaluate('document.querySelector("nav [data-page=account]").click();document.querySelector("[data-page=manage]").click();document.querySelector("[data-action=add]").click()');
+await evaluate('applyAccount(Auth.current());go("account");document.querySelector("[data-page=manage]").click();document.querySelector("[data-action=add]").click()');
 await evaluate('for(const [key,value] of Object.entries({name:"Sản phẩm kiểm tra",description:"Mô tả kiểm tra",price:"12000",aisle:"2",shelf:"B2"})){document.querySelector(`[name="${key}"]`).value=value}document.querySelector("[data-form=product-edit]").requestSubmit()');
 check('Add product',await evaluate('document.querySelectorAll(".product-row").length===5'));
 await evaluate('document.querySelector(".product-row:last-child [data-action=delete]").click();document.querySelector("[data-action=confirm-delete]").click()');
