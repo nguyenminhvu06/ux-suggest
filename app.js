@@ -347,6 +347,7 @@ function renderMap() {
   const target = p?.shelf;
   const canRoute = directions && p && labels.includes(target);
   const editAction = !edit && !directions && state.role === 'owner' ? component('shared/edit-map-button') : '';
+  const findProductButton = !edit && !directions && state.role !== 'owner' ? primary('Tìm sản phẩm','go','data-page="home"') : '';
   let route = '', details = '';
   if (edit) {
     details = component('shared/map-controls', {
@@ -374,7 +375,7 @@ function renderMap() {
   } else if (directions) {
     details = component('shared/map-unavailable', {message:p?'Vị trí kệ của sản phẩm chưa có trên sơ đồ. Vui lòng chọn sản phẩm khác hoặc liên hệ cửa hàng.':'Sản phẩm không còn trong danh sách. Vui lòng chọn lại sản phẩm.',editAction});
   } else {
-    details = component('shared/map-overview', {pinIcon:icon('pin'),editAction});
+    details = component('shared/map-overview', {pinIcon:icon('pin'),findProductButton,editAction});
   }
   return component('screens/map', {
     header:header(edit?'Chỉnh sửa bản đồ':directions?'Chỉ đường đến sản phẩm':'Bản đồ cửa hàng', !edit && !directions),
