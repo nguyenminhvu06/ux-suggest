@@ -59,6 +59,7 @@ window.COMPONENT_FILES = [
   "screens/shopping-route",
   "shared/shopping-item",
   "shared/shopping-stop",
+  "shared/shopping-entry",
   "shared/shopping-route-path",
   "shared/shopping-route-marker",
   "screens/inventory",

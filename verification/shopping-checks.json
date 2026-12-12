@@ -8,7 +8,23 @@
     "passed": true
   },
   {
-    "name": "Quantities editable",
+    "name": "Shopping list has no quantity inputs",
+    "passed": true
+  },
+  {
+    "name": "Duplicate does not add quantity or duplicate item",
+    "passed": true
+  },
+  {
+    "name": "Toast opens shopping list",
+    "passed": true
+  },
+  {
+    "name": "Detail has shopping entry",
+    "passed": true
+  },
+  {
+    "name": "Search has shopping entry",
     "passed": true
   },
   {
