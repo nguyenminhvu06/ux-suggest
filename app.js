@@ -316,7 +316,7 @@ function renderInventory(){
 }
 function renderManage() {
   const list=products.filter(p=>normalize(p.name).includes(normalize(state.manageQuery||'')));
-  return component("screens/manage", { header: header('Quản lý sản phẩm'), historyAction: UI.render('link',{text:'Lịch sử thay đổi',className:'text-link full-width',attributes:{href:new URL('page/quanlysoluong.html',document.baseURI).href,'data-action':'go','data-page':'inventory'}}), searchBox: searchBox(state.manageQuery||'','Tìm sản phẩm...','manage-search'), cards: list.map(p=>productRow(p,'manage')).join(''), emptyState: list.length?'':empty('Không tìm thấy sản phẩm','Thử tìm theo tên sản phẩm khác.'), addIcon: icon('plus') });
+  return component("screens/manage", { header: header('Quản lý sản phẩm'), historyAction: '', searchBox: searchBox(state.manageQuery||'','Tìm sản phẩm...','manage-search'), cards: list.map(p=>productRow(p,'manage')).join(''), emptyState: list.length?'':empty('Không tìm thấy sản phẩm','Thử tìm theo tên sản phẩm khác.'), addIcon: icon('plus') });
 }
 function field(name,label,value='',options={}) {
   const safeValue=escapeHTML(value), hint=escapeHTML(options.placeholder||label),req=options.required===false?'':'required';
