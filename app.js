@@ -178,7 +178,7 @@ function renderMap() {
     details = component('shared/map-overview', {pinIcon:icon('pin'),editAction});
   }
   return component('screens/map', {
-    header:header(edit?'Chỉnh sửa bản đồ':directions?'Chỉ đường đến sản phẩm':'Bản đồ cửa hàng'),
+    header:header(edit?'Chỉnh sửa bản đồ':directions?'Chỉ đường đến sản phẩm':'Bản đồ cửa hàng', !edit && !directions),
     mapAttributes:'style="aspect-ratio:358/326;min-height:326px"',route,
     columns:state.cols,gridStyle:`grid-template-rows:repeat(${state.rows},1fr);`,
     shelves:labels.map(label=>component('shared/map-shelf',{className:canRoute&&label===target?'active':'',shelf:label,label,selected:!!canRoute&&label===target,text:label})).join(''),

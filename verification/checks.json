@@ -345,6 +345,10 @@
       "passed": true
     },
     {
+      "name": "Overview has no back button",
+      "passed": true
+    },
+    {
       "name": "Guest cannot open map editor through navigation",
       "passed": true
     },
@@ -354,6 +358,10 @@
     },
     {
       "name": "Product action starts directions to selected shelf",
+      "passed": true
+    },
+    {
+      "name": "Directions retains back button",
       "passed": true
     },
     {
@@ -454,6 +462,22 @@
     },
     {
       "name": "SVG paths preserved",
+      "passed": true
+    },
+    {
+      "name": "Position marker matches legend size, core, border and ring",
+      "passed": true
+    },
+    {
+      "name": "Shelf legend matches map fill and border",
+      "passed": true
+    },
+    {
+      "name": "Route has only one position marker",
+      "passed": true
+    },
+    {
+      "name": "Destination legend matches target shelf",
       "passed": true
     }
   ],

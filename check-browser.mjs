@@ -9,6 +9,8 @@ function send(method,params={}){return new Promise((resolve,reject)=>{const i=++
 async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
 const checks=[];
 function check(name,value){checks.push({name,passed:!!value});if(!value)throw new Error('FAILED: '+name);}
+await send('Network.enable');
+await send('Network.setCacheDisabled',{cacheDisabled:true});
 await send('Runtime.enable');
 await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -81,6 +83,7 @@ for (const [page, filename] of Object.entries(routes)) {
 check('Component cache contains only HTML fragments', await evaluate('Array.from(document.scripts).every(s=>!s.closest("#app"))'));
 await evaluate('Auth.logout();applyAccount(null);go("map")');
 check('Guest sees overview without route, target or editor', await evaluate('document.querySelector("[data-map-mode=overview]") && !document.querySelector(".route-svg") && !document.querySelector(".shelf.active") && !document.querySelector("#screen [data-page=map-edit]")'));
+check('Overview has no back button',await evaluate('!document.querySelector(".page-header [data-action=back]")'));
 await evaluate('go("map-edit")');
 check('Guest cannot open map editor through navigation', await evaluate('state.page==="map" && !document.querySelector(".stepper")'));
 await send('Page.navigate',{url:'http://127.0.0.1:8080/page/suabando.html'});
@@ -88,6 +91,7 @@ await waitForApp('map-page');
 check('Guest direct editor URL redirects to overview',await evaluate('location.pathname==="/page/bando.html" && state.role==="guest" && !document.querySelector(".stepper")'));
 await evaluate('go("product",{product:"vina"});document.querySelector("[data-action=directions]").click()');
 check('Product action starts directions to selected shelf',await evaluate('state.mapMode==="directions" && document.querySelector(".shelf.active").dataset.value==="A3" && location.search.includes("mode=directions")'));
+check('Directions retains back button',await evaluate('!!document.querySelector(".page-header [data-action=back]")'));
 const routeA=await evaluate('document.querySelector(".route-svg path").getAttribute("d")');
 await evaluate('go("product",{product:"hao"});document.querySelector("[data-action=directions]").click()');
 check('Changing product updates route and destination',await evaluate(`document.querySelector('.shelf.active').dataset.value==='B1' && document.querySelector('.route-svg path').getAttribute('d')!==${JSON.stringify(routeA)}`));
@@ -125,6 +129,11 @@ check('Navigation uses real links with page URLs',await evaluate('Array.from(doc
 check('Primitive text escapes content',await evaluate('UI.render("text",{text:"<script>bad</script>",tag:"p"}).includes("&lt;script&gt;")'));
 check('Primitive color props and variants',await evaluate('(()=>{const e=UI.create("button",{text:"Lưu",variant:"primary",background:"#123456",color:"white"});return e.dataset.variant==="primary"&&e.style.getPropertyValue("--control-bg")==="#123456"&&e.textContent==="Lưu"})()'));
 check('SVG paths preserved',await evaluate('document.querySelector("nav svg path")!==null'));
+check('Position marker matches legend size, core, border and ring',await evaluate('(()=>{const a=getComputedStyle(document.querySelector(".user-position")),b=getComputedStyle(document.querySelector(".legend-position"));return ["width","height","backgroundColor","borderWidth","borderColor","borderRadius","boxShadow"].every(k=>a[k]===b[k])})()'));
+check('Shelf legend matches map fill and border',await evaluate('(()=>{const a=getComputedStyle(document.querySelector(".shelf")),b=getComputedStyle(document.querySelector(".legend-shelf"));return ["backgroundColor","borderColor","borderWidth"].every(k=>a[k]===b[k])})()'));
+await evaluate('go("map",{mapMode:"directions",product:"vina"})');
+check('Route has only one position marker',await evaluate('document.querySelectorAll(".user-position").length===1 && !document.querySelector(".route-svg circle")'));
+check('Destination legend matches target shelf',await evaluate('(()=>{const a=getComputedStyle(document.querySelector(".shelf.active")),b=getComputedStyle(document.querySelector(".legend-destination"));return ["backgroundColor","borderColor","borderWidth"].every(k=>a[k]===b[k])})()'));
 console.log(JSON.stringify({checks,errors},null,2));
 fs.writeFileSync(new URL('./verification/checks.json',import.meta.url),JSON.stringify({checks,errors},null,2));
 ws.close();
