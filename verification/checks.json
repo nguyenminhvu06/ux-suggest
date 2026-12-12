@@ -337,6 +337,10 @@
       "passed": true
     },
     {
+      "name": "Direct page entry: quanlysoluong.html",
+      "passed": true
+    },
+    {
       "name": "Component cache contains only HTML fragments",
       "passed": true
     },
@@ -390,6 +394,10 @@
     },
     {
       "name": "Owner changes shelf layout",
+      "passed": true
+    },
+    {
+      "name": "Draft does not change saved layout",
       "passed": true
     },
     {
@@ -526,6 +534,26 @@
     },
     {
       "name": "Scan fallback focuses product-name search",
+      "passed": true
+    },
+    {
+      "name": "Map save disabled before changes",
+      "passed": true
+    },
+    {
+      "name": "Leaving dirty map requires confirmation",
+      "passed": true
+    },
+    {
+      "name": "Continue editing preserves draft",
+      "passed": true
+    },
+    {
+      "name": "Discard leaves saved layout unchanged",
+      "passed": true
+    },
+    {
+      "name": "Cannot delete occupied shelf",
       "passed": true
     }
   ],

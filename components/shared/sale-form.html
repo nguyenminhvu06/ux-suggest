@@ -1,0 +1,8 @@
+<form data-form="sale" class="form-stack">
+  <label class="field"><span>Tìm sản phẩm</span><input name="saleSearch" type="search" placeholder="Nhập tên sản phẩm…" autocomplete="off"></label>
+  <label class="field"><span>Sản phẩm</span><select name="product" aria-label="Sản phẩm cần ghi nhận">{{{options}}}</select></label>
+  <button class="secondary" type="button" data-action="add-sale">Thêm vào lượt bán</button>
+  <div id="sale-lines" class="form-stack">{{{lines}}}</div>
+  <p class="field-error" id="form-error" role="alert"></p>
+  <button class="primary" type="submit">Xác nhận ghi nhận bán hàng</button>
+</form>

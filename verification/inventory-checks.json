@@ -1,0 +1,54 @@
+[
+  {
+    "name": "Owner stock screen",
+    "passed": true
+  },
+  {
+    "name": "Multi-product failure is atomic",
+    "passed": true
+  },
+  {
+    "name": "Split source shows computed shelf quantity",
+    "passed": true
+  },
+  {
+    "name": "Split sale subtracts each source",
+    "passed": true
+  },
+  {
+    "name": "Sale creates history and clears draft",
+    "passed": true
+  },
+  {
+    "name": "Undo restores stock",
+    "passed": true
+  },
+  {
+    "name": "Receive adds warehouse",
+    "passed": true
+  },
+  {
+    "name": "Transfer preserves total",
+    "passed": true
+  },
+  {
+    "name": "Count requires reason",
+    "passed": true
+  },
+  {
+    "name": "Customer sees warehouse-only state",
+    "passed": true
+  },
+  {
+    "name": "Customer cannot mutate inventory",
+    "passed": true
+  },
+  {
+    "name": "Quantities and movements survive reload",
+    "passed": true
+  },
+  {
+    "name": "History screen renders",
+    "passed": true
+  }
+]

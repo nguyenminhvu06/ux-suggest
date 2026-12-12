@@ -107,13 +107,13 @@ window.Auth = (() => {
   function updateProfile(data) {
     const account = current();
     if (!account) throw new Error('Vui lòng đăng nhập để cập nhật thông tin.');
-    const number = validatePhone(data.phone), name = data.name.trim();
+    const name = String(data.name || '').trim();
     if (!name) throw new Error('Nhập họ tên của bạn.');
     const accounts = read();
-    if (accounts.some(a=>a.phone===number&&a.id!==account.id)) throw new Error('Số điện thoại đã thuộc tài khoản khác.');
-    if (account.role==='owner' && number!==account.phone) throw new Error('Tài khoản chủ cửa hàng mặc định không đổi số điện thoại.');
     const index = accounts.findIndex(a=>a.id===account.id);
-    accounts[index] = {...accounts[index],name,phone:number,email:data.email.trim()};
+    if(index<0)throw new Error('Tài khoản không còn tồn tại. Vui lòng đăng nhập lại.');
+    // Phone is the login identity; profile updates may only change the name.
+    accounts[index] = {...accounts[index],name};
     save(accounts);
     return publicAccount(accounts[index]);
   }
