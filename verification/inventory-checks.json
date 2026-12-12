@@ -1,6 +1,18 @@
 [
   {
-    "name": "Owner stock screen",
+    "name": "Owner has management label and no duplicate inventory menu",
+    "passed": true
+  },
+  {
+    "name": "Product management links history",
+    "passed": true
+  },
+  {
+    "name": "Product editor has quantities without reason field",
+    "passed": true
+  },
+  {
+    "name": "Quantity adjustment saves without typing a reason",
     "passed": true
   },
   {
@@ -89,6 +101,22 @@
   },
   {
     "name": "History screen renders",
+    "passed": true
+  },
+  {
+    "name": "List heading shows product count",
+    "passed": true
+  },
+  {
+    "name": "Clear all requires confirmation",
+    "passed": true
+  },
+  {
+    "name": "Cancel keeps sales list",
+    "passed": true
+  },
+  {
+    "name": "Clear all empties list without changing inventory",
     "passed": true
   }
 ]

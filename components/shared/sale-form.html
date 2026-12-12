@@ -3,6 +3,7 @@
     <div class="search-box">{{{searchIcon}}}<input name="saleSearch" type="search" aria-label="Tìm sản phẩm để bán" placeholder="Tìm tên sản phẩm…" autocomplete="off" aria-controls="sale-suggestions"><button class="icon-btn" type="button" data-action="start-sale-scan" aria-label="Quét mã sản phẩm">{{{scanIcon}}}</button></div>
     <div id="sale-suggestions" class="sale-suggestions" hidden></div>
   </div>
+  <div class="sale-list-heading" id="sale-list-heading"><h2 id="sale-list-title"></h2><button class="sale-clear-button" type="button" data-action="clear-sale">Xóa tất cả</button></div>
   <div id="sale-lines" class="form-stack">{{{lines}}}</div>
   <p class="field-error" id="form-error" role="alert"></p>
   <div class="sale-checkout"><p id="sale-summary" aria-live="polite"></p><button class="primary" type="submit">Xác nhận bán hàng</button></div>
