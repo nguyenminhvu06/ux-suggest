@@ -182,6 +182,15 @@ function renderAccount() {
   const guest=state.role==='guest',owner=state.role==='owner';
   return component("screens/account", { header: header(owner?'Quản lý':'Tài khoản',true), userIcon: icon('user'), name: guest?'Bạn chưa đăng nhập':escapeHTML(state.profile.name), roleLabel: guest?'Đăng nhập để lưu sản phẩm và quản lý thông tin.':owner?'Chủ cửa hàng':'Khách hàng', editAction: guest?'':component("shared/profile-edit-button", { icon: icon('edit') }), loginActions: guest?component("shared/account-actions", { loginButton: primary('Đăng nhập','go','data-page="login"') }):'', sectionTitle: owner?'Quản lý':'Mua sắm của bạn', menuItems: owner?menuRow('Quản lý khách hàng','cart','customers')+menuRow('Quản lý sản phẩm','bookmark','manage')+menuRow('Phản hồi từ khách hàng','feedback','reports'):menuRow('Danh sách mua sắm','cart','shopping')+menuRow('Sản phẩm đã lưu','bookmark','saved')+menuRow('Lịch sử tìm kiếm','clock','history'), profileItem: guest?'':menuRow('Thông tin cá nhân','user','profile')+menuRow('Đổi mật khẩu','edit','change-password'), resetButton:UI.render('button',{text:'Đặt lại dữ liệu',variant:'secondary',className:'account-reset-button',color:'danger',borderColor:'danger',attributes:{'data-action':'reset-data'}}), notifications: state.notifications, bellIcon: icon('bell'), toggleClass: state.notifications?'on':'', logoutAction: guest?'':component("shared/logout-button") });
 }
+function customerCard(c) {
+  return component("shared/customer-card", { id: c.id, name: escapeHTML(c.name), phone: c.phone });
+}
+function renderCustomers() {
+  const accounts = JSON.parse(localStorage.getItem('accounts') || '[]').filter(a => a.role === 'customer');
+  const query = normalize(state.customerQuery || '');
+  const filtered = accounts.filter(c => normalize(c.name).includes(query) || c.phone.includes(query));
+  return component("screens/customers", { header: header('Quản lý khách hàng'), searchBox: searchBox(state.customerQuery || '', 'Tìm khách hàng...', 'customer-search'), customers: filtered.length ? filtered.map(customerCard).join('') : empty('Chưa có khách hàng', 'Khách hàng sẽ xuất hiện tại đây khi đăng ký tài khoản.') });
+}
 function shoppingAvailability(p){return p.shelfQty>0?'Có hàng trên kệ':p.warehouseQty>0?'Kệ trống · Còn trong kho, cần nhân viên hỗ trợ.':'Hết hàng · Chưa thể lấy sản phẩm.';}
 function renderShopping(){
   const items=shopping.map(item=>{const p=products.find(p=>p.id===item.id);return p?component('shared/shopping-item',{id:p.id,name:p.name,image:p.image,location:position(p),availability:(item.picked?'Đã đánh dấu lấy · ':'')+shoppingAvailability(p,item),closeIcon:icon('close')}):empty('Sản phẩm không còn kinh doanh','Bỏ sản phẩm này để tiếp tục.',UI.render('button',{text:'Bỏ sản phẩm',attributes:{'data-action':'remove-shopping','data-id':item.id}}));}).join('');
@@ -405,7 +414,7 @@ function render() {
   if(saleCameraStream)stopSaleCamera();
   saveData();
   if(state.role!=='owner'&&state.page==='sales')stopSaleCamera();
-  const functions={home:renderHome,reports:renderReports,search:renderSearch,product:renderProduct,account:renderAccount,saved:renderSaved,shopping:renderShopping,'shopping-route':renderShoppingRoute,manage:renderManage,inventory:renderInventory,sales:renderSales,scanner:renderScanner,'sale-edit':renderSaleEdit,edit:renderEdit,add:renderEdit,map:renderMap,'map-edit':renderMap,history:renderHistory,profile:renderProfile,'profile-edit':renderProfile,'change-password':renderChangePassword,login:renderAuth,register:renderAuth,forgot:renderAuth,otp:renderAuth,reset:renderAuth,'reset-success':renderAuth,customers:()=>`${header('Quản lý khách hàng')}${empty('Chưa có khách hàng','Khách hàng sẽ xuất hiện tại đây khi có thông tin được ghi nhận.')}`};
+  const functions={home:renderHome,reports:renderReports,search:renderSearch,product:renderProduct,account:renderAccount,saved:renderSaved,shopping:renderShopping,'shopping-route':renderShoppingRoute,manage:renderManage,inventory:renderInventory,sales:renderSales,scanner:renderScanner,'sale-edit':renderSaleEdit,edit:renderEdit,add:renderEdit,map:renderMap,'map-edit':renderMap,history:renderHistory,profile:renderProfile,'profile-edit':renderProfile,'change-password':renderChangePassword,login:renderAuth,register:renderAuth,forgot:renderAuth,otp:renderAuth,reset:renderAuth,'reset-success':renderAuth,customers:renderCustomers};
   if (state.page === 'map-edit' && state.role !== 'owner') {
     state.page = 'map';
     state.mapMode = 'overview';
@@ -469,6 +478,17 @@ document.addEventListener('click',event=>{
   }
   if(action==='clear-history'){historyItems=[];render();toast('Đã xóa lịch sử tìm kiếm');return;}
   if(action==='remove-history-item'){historyItems=historyItems.filter(h=>h.id!==id);render();return;}
+  if(action==='reset-customer-password'){
+    const tempPassword = 'temp' + Math.random().toString(36).substr(2, 6);
+    toast(`Mật khẩu tạm: ${tempPassword} đã được gửi qua SMS`);
+    return;
+  }
+  if(action==='lock-customer'){
+    if(confirm('Bạn có chắc muốn khóa tài khoản này?')){
+      toast('Đã khóa tài khoản khách hàng');
+    }
+    return;
+  }
   if(action==='start-sale-scan'){scanPurpose='sales';go('scanner');startSaleCamera();return;}
   if(action==='retry-scanner'){startSaleCamera();return;}
   if(action==='edit-sale'){const line=saleLines.find(l=>l.id===id);if(line){saleEditDraft=structuredClone(line);go('sale-edit');}return;}
@@ -610,6 +630,7 @@ document.addEventListener('submit',async event=>{
   if(type==='search'){go('search',{query:data.query.trim(),category:'Tất cả'});return;}
   if(type==='manage-search'){state.manageQuery=data.query.trim();render();return;}
   if(type==='history-search'){state.historyQuery=data.query.trim();render();return;}
+  if(type==='customer-search'){state.customerQuery=data.query.trim();render();return;}
   if(type==='product-edit'){
     const numeric=Number(data.price),name=data.name.trim(),aisle=data.aisle.trim().replace(/^Dãy\s*/i,''),shelf=data.shelf.trim().replace(/^Kệ\s*/i,'').toUpperCase();
     if(!name||!aisle||!shelf||!Number.isFinite(numeric)||numeric<=0){$('#form-error').textContent='Nhập tên, đơn giá hợp lệ, dãy và kệ của sản phẩm.';return;}

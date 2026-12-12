@@ -73,6 +73,8 @@ window.COMPONENT_FILES = [
   "shared/inventory-movement",
   "shared/sale-line",
   "shared/sale-form",
+  "shared/customer-card",
+  "screens/customers",
   "dialogs/quantity",
   "dialogs/clear-sale",
   "shared/navigation",
