@@ -5,7 +5,7 @@ await new Promise(r=>ws.addEventListener('open',r,{once:true}));
 let id=0;const pending=new Map();ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(m.error):p.resolve(m.result);}};
 const send=(method,params)=>new Promise((resolve,reject)=>{const i=++id;pending.set(i,{resolve,reject});ws.send(JSON.stringify({id:i,method,params}));});
 const r=await send('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression:`(async()=>{
-const original={data:localStorage.getItem('ux-store-data-v1'),accounts:localStorage.getItem('accounts'),session:sessionStorage.getItem('ux-account-id')};
+const original={data:localStorage.getItem('ux-store-data-v1'),accounts:localStorage.getItem('accounts'),session:localStorage.getItem('ux-account-id')};
 const checks=[];const ok=(name,value)=>{checks.push({name,passed:!!value});if(!value)throw Error(name)};
 try{
  localStorage.setItem('unrelated-test','keep');AppData.reset();await Auth.init();loadData();applyAccount(null);go('home');
@@ -28,7 +28,7 @@ try{
  return checks;
 }finally{
  for(const [key,value] of [['ux-store-data-v1',original.data],['accounts',original.accounts]]){if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}
- if(original.session===null)sessionStorage.removeItem('ux-account-id');else sessionStorage.setItem('ux-account-id',original.session);
+ if(original.session===null)localStorage.removeItem('ux-account-id');else localStorage.setItem('ux-account-id',original.session);
  localStorage.removeItem('unrelated-test');await Auth.init();loadData();applyAccount(Auth.current());go('home');
 }})()`});
 if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));

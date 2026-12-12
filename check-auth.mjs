@@ -10,7 +10,7 @@ await send('Page.navigate',{url:'http://127.0.0.1:8080/page/dangnhap.html'});
 for(let i=0;i<100;i++){try{if(await run('!!document.querySelector("#app[aria-busy=false]") && typeof Auth!=="undefined"'))break;}catch{}await new Promise(r=>setTimeout(r,50));}
 const result=await run(`(async()=>{
  const checks=[];const ok=(name,value)=>{checks.push({name,passed:!!value});if(!value)throw Error(name)};
- const original=localStorage.getItem('accounts'),session=sessionStorage.getItem('ux-account-id');
+ const original=localStorage.getItem('accounts'),session=localStorage.getItem('ux-account-id');
  async function submit(type,values){go(type);const form=document.querySelector('[data-form="'+type+'"]');for(const [key,value] of Object.entries(values))form.elements[key].value=value;form.requestSubmit();while(form.dataset.busy)await new Promise(r=>setTimeout(r,10));}
  try{
   localStorage.removeItem('accounts');Auth.logout();applyAccount(await Auth.init());
@@ -38,6 +38,6 @@ const result=await run(`(async()=>{
   ok('No plaintext passwords stored',JSON.parse(localStorage.accounts).every(a=>a.passwordHash&&a.salt&&!a.password));
   ok('Login has no role picker',!document.querySelector('[name=role]'));
   return checks;
- }finally{if(original===null)localStorage.removeItem('accounts');else localStorage.setItem('accounts',original);if(session===null)sessionStorage.removeItem('ux-account-id');else sessionStorage.setItem('ux-account-id',session);applyAccount(await Auth.init());go('home');}
+ }finally{if(original===null)localStorage.removeItem('accounts');else localStorage.setItem('accounts',original);if(session===null)localStorage.removeItem('ux-account-id');else localStorage.setItem('ux-account-id',session);applyAccount(await Auth.init());go('home');}
 })()`);
 fs.writeFileSync(new URL('./verification/auth-checks.json',import.meta.url),JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));ws.close();

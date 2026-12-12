@@ -4,7 +4,7 @@ await send('Network.enable',{});await send('Network.setCacheDisabled',{cacheDisa
 async function run(expression){const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value}
 for(let i=0;i<100;i++){try{if(await run('document.querySelector("#app[aria-busy=false]")!==null'))break}catch{}await new Promise(r=>setTimeout(r,50))}
 const checks=await run(`(async()=>{
- const checks=[],snapshot=localStorage.getItem('ux-store-data-v1'),session=sessionStorage.getItem('ux-account-id');
+ const checks=[],snapshot=localStorage.getItem('ux-store-data-v1'),session=localStorage.getItem('ux-account-id');
  const ok=(name,value)=>{checks.push({name,passed:!!value});if(!value)throw Error(name)};
  try{
   const actor=await Auth.login({phone:'0300000000',password:'admin123'});applyAccount(actor);go('inventory');
@@ -27,6 +27,6 @@ const checks=await run(`(async()=>{
   loadData();ok('Quantities and movements survive reload',products.find(p=>p.id==='vina').warehouseQty===2&&movements.length>0);
   go('inventory');inventoryTab='history';render();ok('History screen renders',!!document.querySelector('.inventory-row'));
   return checks;
- }finally{localStorage.setItem('ux-store-data-v1',snapshot);loadData();if(session===null)sessionStorage.removeItem('ux-account-id');else sessionStorage.setItem('ux-account-id',session);applyAccount(Auth.current());go('home')}
+ }finally{localStorage.setItem('ux-store-data-v1',snapshot);loadData();if(session===null)localStorage.removeItem('ux-account-id');else localStorage.setItem('ux-account-id',session);applyAccount(Auth.current());go('home')}
 })()`);
 console.log(checks);fs.writeFileSync(new URL('./verification/inventory-checks.json',import.meta.url),JSON.stringify(checks,null,2));ws.close();

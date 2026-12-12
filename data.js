@@ -28,7 +28,7 @@ window.AppData = (() => {
   }
   function save(data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{throw new Error('Không thể lưu thay đổi. Kiểm tra dung lượng và quyền lưu trữ.');}}
   function reset(){
-    try{localStorage.removeItem(KEY);localStorage.removeItem('accounts');sessionStorage.removeItem('ux-account-id');sessionStorage.removeItem('ux-demo-role');}
+    try{localStorage.removeItem(KEY);localStorage.removeItem('accounts');localStorage.removeItem('ux-account-id');sessionStorage.removeItem('ux-account-id');sessionStorage.removeItem('ux-demo-role');}
     catch{throw new Error('Không thể đặt lại dữ liệu. Vui lòng thử lại.');}
   }
   return Object.freeze({load,save,reset});

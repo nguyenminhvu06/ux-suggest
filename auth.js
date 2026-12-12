@@ -39,12 +39,19 @@ window.Auth = (() => {
   const publicAccount = account => ({id:account.id,name:account.name,phone:account.phone,email:account.email || '',role:account.role});
   function current() {
     let id;
-    try { id = sessionStorage.getItem(SESSION); } catch { return null; }
+    try {
+      id = localStorage.getItem(SESSION);
+      if (!id) {
+        id = sessionStorage.getItem(SESSION);
+        if (id) localStorage.setItem(SESSION,id);
+      }
+      sessionStorage.removeItem(SESSION);
+    } catch { return null; }
     const account = read().find(a => a.id === id);
     return account ? publicAccount(account) : null;
   }
   function signIn(account) {
-    try { sessionStorage.setItem(SESSION,account.id); }
+    try { localStorage.setItem(SESSION,account.id);sessionStorage.removeItem(SESSION); }
     catch { throw new Error('Không lưu được phiên đăng nhập. Kiểm tra quyền trình duyệt.'); }
     return publicAccount(account);
   }
@@ -77,7 +84,7 @@ window.Auth = (() => {
     return signIn(account);
   }
   function logout() {
-    try { sessionStorage.removeItem(SESSION); } catch {}
+    try { localStorage.removeItem(SESSION);sessionStorage.removeItem(SESSION); } catch {}
     resetPhone = verifiedPhone = null;
   }
   function requestReset(number) {
