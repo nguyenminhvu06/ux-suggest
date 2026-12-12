@@ -61,6 +61,12 @@ UI.render('input', {attributes: {name: 'phone', type: 'tel', required: true}});
 
 Các props chung: `text`, `className`, `attributes`, `variant`, `background`, `color`, `borderColor`; `tag` chỉ dùng cho text và được kiểm tra theo danh sách cho phép. File HTML chỉ giữ markup, token/style ở CSS, logic ở JS.
 
+### Danh mục sản phẩm
+
+`productCategories` trong `app.js` là nguồn chung cho Trang chủ, bộ lọc và select danh mục ở form sản phẩm: Thực phẩm (hàng ăn thiết yếu/đồ khô), Sữa, Đồ uống (không gồm sữa), Gia vị, Đồ ăn vặt, Giặt giũ & vệ sinh, Chăm sóc cá nhân. Sữa không nằm đồng thời ở Đồ uống để tránh kết quả chồng lấn. Hàng mới chọn danh mục rõ ràng; danh mục chưa có hàng hiện trạng thái trống thay vì bịa dữ liệu. Cần mở rộng taxonomy theo hàng thực tế khi cửa hàng cung cấp danh sách.
+
+Bộ icon gốc tự tạo ở `assets/category-*.svg`, cùng viewBox 64×64, nét 2px, bảng màu và kích thước hiển thị. `assets/create-category-icons.mjs` tái tạo các SVG này. Grid hiển thị tất cả nhóm, không giấu nhóm cuối trong carousel.
+
 ### Tái sử dụng component
 
 Mỗi file trong `components/` chỉ chứa HTML fragment, không có `<html>`, `<head>`, JavaScript hay CSS riêng. Ví dụ `components/shared/search-box.html` được sử dụng ở nhiều màn hình.

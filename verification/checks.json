@@ -479,6 +479,54 @@
     {
       "name": "Destination legend matches target shelf",
       "passed": true
+    },
+    {
+      "name": "Saved root page has no back button",
+      "passed": true
+    },
+    {
+      "name": "Guest account has one login action and no registration shortcut",
+      "passed": true
+    },
+    {
+      "name": "Registration remains accessible from login",
+      "passed": true
+    },
+    {
+      "name": "Seven categories in horizontally scrollable row",
+      "passed": true
+    },
+    {
+      "name": "Category row scrolls to last item",
+      "passed": true
+    },
+    {
+      "name": "Milk category contains only milk products",
+      "passed": true
+    },
+    {
+      "name": "Home and filters use the same categories",
+      "passed": true
+    },
+    {
+      "name": "Product editor offers all categories",
+      "passed": true
+    },
+    {
+      "name": "Editing category updates filter results",
+      "passed": true
+    },
+    {
+      "name": "Empty category has helpful empty state",
+      "passed": true
+    },
+    {
+      "name": "Scan fallback has no manual barcode input",
+      "passed": true
+    },
+    {
+      "name": "Scan fallback focuses product-name search",
+      "passed": true
     }
   ],
   "errors": []

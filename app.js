@@ -20,11 +20,18 @@ const icon = (name, extra = '') => component('shared/icon', {
   className: extra,
   paths: component(`icons/${iconNames.has(name) ? name : 'bookmark'}`)
 });
+const productCategories = [
+  {name:'Thực phẩm',icon:'food'}, {name:'Sữa',icon:'milk'},
+  {name:'Đồ uống',icon:'drink'}, {name:'Gia vị',icon:'spice'},
+  {name:'Đồ ăn vặt',icon:'snack'}, {name:'Giặt giũ & vệ sinh',icon:'cleaning'},
+  {name:'Chăm sóc cá nhân',icon:'personal'}
+];
+const categoryNames = productCategories.map(category=>category.name);
 const initialProducts = [
   {id:'hao',name:'Mì Hảo Hảo tôm chua cay',price:4500,unit:'gói',stock:true,aisle:'1',shelf:'B1',category:'Thực phẩm',image:'assets/hao-hao.png',description:'Mì tôm chua cay đậm đà, tiện lợi cho bữa ăn hằng ngày.'},
-  {id:'vina',name:'Sữa Vinamilk',price:7000,unit:'hộp',stock:true,aisle:'3',shelf:'A3',category:'Đồ uống',image:'assets/vinamilk.png',description:'Sữa tươi là loại sữa giữ nguyên vị tự nhiên, không bổ sung thêm đường mía hay các chất tạo ngọt khác.'},
-  {id:'th',name:'Sữa TH true MILK',price:7500,unit:'hộp',stock:true,aisle:'3',shelf:'A3',category:'Đồ uống',image:'assets/th-milk.png',description:'Sữa tươi nguyên chất, hương vị tự nhiên, bổ sung dinh dưỡng cho cả gia đình.'},
-  {id:'dutch',name:'Sữa Dutch Lady',price:4500,unit:'hộp',stock:false,aisle:'3',shelf:'A3',category:'Đồ uống',image:'assets/dutch-lady.png',description:'Sữa dinh dưỡng Dutch Lady. Sản phẩm hiện đang hết hàng, bạn có thể tham khảo các loại sữa khác.'}
+  {id:'vina',name:'Sữa Vinamilk',price:7000,unit:'hộp',stock:true,aisle:'3',shelf:'A3',category:'Sữa',image:'assets/vinamilk.png',description:'Sữa tươi là loại sữa giữ nguyên vị tự nhiên, không bổ sung thêm đường mía hay các chất tạo ngọt khác.'},
+  {id:'th',name:'Sữa TH true MILK',price:7500,unit:'hộp',stock:true,aisle:'3',shelf:'A3',category:'Sữa',image:'assets/th-milk.png',description:'Sữa tươi nguyên chất, hương vị tự nhiên, bổ sung dinh dưỡng cho cả gia đình.'},
+  {id:'dutch',name:'Sữa Dutch Lady',price:4500,unit:'hộp',stock:false,aisle:'3',shelf:'A3',category:'Sữa',image:'assets/dutch-lady.png',description:'Sữa dinh dưỡng Dutch Lady. Sản phẩm hiện đang hết hàng, bạn có thể tham khảo các loại sữa khác.'}
 ];
 let products = initialProducts.map(p => ({...p}));
 let saved = new Set(['hao','vina','th','dutch']);
@@ -87,7 +94,7 @@ function primary(text, action, extra='') {return component("shared/primary-butto
 function searchBox(value='',placeholder='Tìm sản phẩm...',context='search') {
   return component("shared/search-box", { formName: context, searchIcon: icon('search'), inputLabel: placeholder, placeholder: placeholder, value: escapeHTML(value), microphoneIcon: icon('mic'), scanIcon: icon('scan') });
 }
-function filters() {return component("shared/filters", { chips: ['Tất cả','Đồ uống','Thực phẩm','Đồ ăn vặt','Gia vị'].map(c=>component("shared/filter-chip", { className: state.category===c?'active':'', value: c, pressed: state.category===c, label: c })).join('') });}
+function filters() {return component("shared/filters", { chips: ['Tất cả',...categoryNames].map(c=>component("shared/filter-chip", { className: state.category===c?'active':'', value: c, pressed: state.category===c, label: c })).join('') });}
 function empty(title,description,button='') {return component("shared/empty-state", { icon: icon('search'), title: title, description: description, action: button });}
 function historyRow(item) {return component("shared/history-row", { productId: item.id||'', searchTerm: escapeHTML(item.name), clockIcon: icon('clock'), name: escapeHTML(item.name), location: escapeHTML(item.location), chevronIcon: icon('chevron','chevron') });}
 function productRow(p,mode='search') {
@@ -95,8 +102,7 @@ function productRow(p,mode='search') {
   return component("shared/product-card", { productId: p.id, buttonLabel: escapeHTML(p.name), image: p.image, imageAlt: escapeHTML(p.name), name: escapeHTML(p.name), details: mode==='search'?component("shared/product-location-stock", { location: position(p), stockClass: p.stock?'':'out', stockLabel: p.stock?'Còn hàng':'Hết hàng' }):component("shared/product-price-location", { price: price(p), stockClass: p.stock?'stock':'out', stockLabel: p.stock?'Còn hàng':'Hết hàng', location: position(p) }), actions: actions });
 }
 function renderHome() {
-  const categories=[['Thực phẩm','food'],['Gia vị','spice'],['Đồ uống','drink'],['Đồ ăn vặt','snack']];
-  return component("screens/home", { searchBox: searchBox(), categories: categories.map(([name,img])=>component("shared/category-card", { category: name, imageName: img, label: name })).join(''), historyRows: historyItems.slice(0,3).map(historyRow).join('') });
+  return component('screens/home', {searchBox:searchBox(),categories:productCategories.map(({name,icon})=>component('shared/category-card',{category:name,imageName:icon,label:name})).join(''),historyRows:historyItems.slice(0,3).map(historyRow).join('')});
 }
 function reportCard(r) {
   const selected = state.report===r.id;
@@ -122,11 +128,11 @@ function renderProduct() {
 function menuRow(name,ico,page) {return component("shared/menu-row", { page: page, icon: icon(ico), label: name, chevronIcon: icon('chevron','end') });}
 function renderAccount() {
   const guest=state.role==='guest',owner=state.role==='owner';
-  return component("screens/account", { header: header('Tài Khoản',true), userIcon: icon('user'), name: guest?'Khách chưa đăng nhập':escapeHTML(state.profile.name), roleLabel: guest?'Đăng nhập để lưu thông tin của bạn':owner?'Chủ cửa hàng':'Khách hàng', editAction: guest?'':component("shared/profile-edit-button", { icon: icon('edit') }), loginActions: guest?component("shared/account-actions", { loginButton: primary('Đăng nhập','go','data-page="login"') }):'', sectionTitle: owner?'Quản lý':'Mua sắm của bạn', menuItems: owner?menuRow('Quản lý khách hàng','cart','customers')+menuRow('Quản lý sản phẩm','bookmark','manage')+menuRow('Phản hồi từ khách hàng','feedback','reports'):menuRow('Sản phẩm đã lưu','bookmark','saved')+menuRow('Lịch sử tìm kiếm','clock','history'), profileItem: guest?'':menuRow('Thông tin cá nhân','user','profile'), notifications: state.notifications, bellIcon: icon('bell'), toggleClass: state.notifications?'on':'', logoutAction: guest?'':component("shared/logout-button") });
+  return component("screens/account", { header: header('Tài Khoản',true), userIcon: icon('user'), name: guest?'Bạn chưa đăng nhập':escapeHTML(state.profile.name), roleLabel: guest?'Đăng nhập để lưu sản phẩm và quản lý thông tin.':owner?'Chủ cửa hàng':'Khách hàng', editAction: guest?'':component("shared/profile-edit-button", { icon: icon('edit') }), loginActions: guest?component("shared/account-actions", { loginButton: primary('Đăng nhập','go','data-page="login"') }):'', sectionTitle: owner?'Quản lý':'Mua sắm của bạn', menuItems: owner?menuRow('Quản lý khách hàng','cart','customers')+menuRow('Quản lý sản phẩm','bookmark','manage')+menuRow('Phản hồi từ khách hàng','feedback','reports'):menuRow('Sản phẩm đã lưu','bookmark','saved')+menuRow('Lịch sử tìm kiếm','clock','history'), profileItem: guest?'':menuRow('Thông tin cá nhân','user','profile'), notifications: state.notifications, bellIcon: icon('bell'), toggleClass: state.notifications?'on':'', logoutAction: guest?'':component("shared/logout-button") });
 }
 function renderSaved() {
   const list=products.filter(p=>saved.has(p.id));
-  return component("screens/saved", { header: header('Sản phẩm đã lưu'), count: list.length, cards: list.map(p=>productRow(p,'saved')).join(''), emptyState: list.length?'':empty('Chưa có sản phẩm đã lưu','Mở một sản phẩm và chọn Lưu để tìm lại nhanh hơn.',primary('Tìm sản phẩm','go','data-page="home"')) });
+  return component("screens/saved", { header: header('Sản phẩm đã lưu', true), count: list.length, cards: list.map(p=>productRow(p,'saved')).join(''), emptyState: list.length?'':empty('Chưa có sản phẩm đã lưu','Mở một sản phẩm và chọn Lưu để tìm lại nhanh hơn.',primary('Tìm sản phẩm','go','data-page="home"')) });
 }
 function renderManage() {
   const list=products.filter(p=>normalize(p.name).includes(normalize(state.manageQuery||'')));
@@ -137,9 +143,18 @@ function field(name,label,value='',options={}) {
   let input=options.textarea?component("shared/textarea", { name: name, placeholder: hint, required: req, value: safeValue }):component("shared/text-input", { name: name, type: options.type||'text', value: safeValue, placeholder: hint, required: req, attributes: options.extra||'' });
   return component("shared/field", { label: options.hiddenLabel?'':component("shared/field-label", { text: label }), input: input });
 }
+function categoryField(value = 'Thực phẩm') {
+  const select=UI.create('select',{attributes:{name:'category','aria-label':'Danh mục',required:true}});
+  for(const name of categoryNames){
+    const option=UI.create('option',{text:name,attributes:{value:name}});
+    option.selected=name===value;
+    select.append(option);
+  }
+  return component('shared/field',{label:component('shared/field-label',{text:'Danh mục'}),input:select.outerHTML});
+}
 function renderEdit() {
   const adding=state.page==='add',p=adding?{name:'',description:'',price:'',stock:true,aisle:'',shelf:'',image:''}:currentProduct();
-  return component("screens/product-edit", { header: header(adding?'Thêm sản phẩm':'Chỉnh sửa sản phẩm'), imagePreview: p.image?component("shared/product-image", { source: p.image, alt: escapeHTML(p.name) }):component("shared/upload-placeholder", { icon: icon('upload') }), nameField: field('name','Tên sản phẩm',p.name,{hiddenLabel:true,extra:'maxlength="120"'}), descriptionField: field('description','Mô tả sản phẩm',p.description,{hiddenLabel:true,textarea:true}), priceField: field('price','Đơn giá',p.price,{type:'number',hiddenLabel:true,extra:'min="1" max="1000000000" step="1"'}), inStockSelected: p.stock?'selected':'', outOfStockSelected: p.stock?'':'selected', aisleField: field('aisle','Dãy',p.aisle,{hiddenLabel:true,extra:'maxlength="10"'}), shelfField: field('shelf','Kệ',p.shelf,{hiddenLabel:true,extra:'maxlength="10"'}), submitLabel: adding?'Thêm':'Cập nhật' });
+  return component("screens/product-edit", { header: header(adding?'Thêm sản phẩm':'Chỉnh sửa sản phẩm'), imagePreview: p.image?component("shared/product-image", { source: p.image, alt: escapeHTML(p.name) }):component("shared/upload-placeholder", { icon: icon('upload') }), nameField: field('name','Tên sản phẩm',p.name,{hiddenLabel:true,extra:'maxlength="120"'}), categoryField: categoryField(p.category), descriptionField: field('description','Mô tả sản phẩm',p.description,{hiddenLabel:true,textarea:true}), priceField: field('price','Đơn giá',p.price,{type:'number',hiddenLabel:true,extra:'min="1" max="1000000000" step="1"'}), inStockSelected: p.stock?'selected':'', outOfStockSelected: p.stock?'':'selected', aisleField: field('aisle','Dãy',p.aisle,{hiddenLabel:true,extra:'maxlength="10"'}), shelfField: field('shelf','Kệ',p.shelf,{hiddenLabel:true,extra:'maxlength="10"'}), submitLabel: adding?'Thêm':'Cập nhật' });
 }
 function renderMap() {
   const edit = state.page === 'map-edit' && state.role === 'owner';
@@ -215,7 +230,24 @@ function render() {
   // The reference feedback screen has no highlighted bottom tab.
   if(state.page==='reports')active='';
   $('#navigation').innerHTML=[['home','Trang chủ','home'],['map','Bản đồ','map'],['saved','Đã lưu','bookmark'],['account','Tài khoản','user']].map(([page,label,ico])=>component("shared/navigation", { className: active===page?'active':'', page: page, attributes: active===page?'aria-current="page"':'', icon: icon(ico), label: label })).join('');
+  updateCategoryScroll();
 }
+function updateCategoryScroll() {
+  const row=$('#home-categories'),track=$('.category-scroll-track');
+  if(!row||!track)return;
+  const max=row.scrollWidth-row.clientWidth;
+  track.hidden=max<=1;
+  if(max<=1)return;
+  const width=track.clientWidth;
+  const thumb=Math.min(width,Math.max(width*0.75,width*row.clientWidth/row.scrollWidth));
+  const offset=Math.max(0,Math.min(1,row.scrollLeft/max))*(width-thumb);
+  track.style.setProperty('--scroll-thumb-width',`${thumb}px`);
+  track.style.setProperty('--scroll-thumb-offset',`${offset}px`);
+}
+document.addEventListener('scroll',event=>{
+  if(event.target.id==='home-categories')updateCategoryScroll();
+},true);
+window.addEventListener('resize',updateCategoryScroll);
 let toastTimer;
 function toast(message){clearTimeout(toastTimer);const el=$('#toast');el.textContent=message;el.classList.add('visible');toastTimer=setTimeout(()=>el.classList.remove('visible'),3200);}
 function showModal(content){const modal=$('#modal');modal.innerHTML=content;modal.showModal();}
@@ -270,7 +302,13 @@ document.addEventListener('click',event=>{
     state[key]=Math.max(2,Math.min(5,state[key]+Number(value)));render();return;
   }
   if(action==='resend'){toast('Vui lòng nhập mã xác thực để tiếp tục.');return;}
-  if(action==='scan'){showModal(component("dialogs/scan", { icon: icon('scan'), barcodeField: field('barcode','Mã sản phẩm','',{extra:'inputmode="numeric"'}) }));return;}
+  if(action==='scan'){showModal(component('dialogs/scan',{icon:icon('scan')}));return;}
+  if(action==='scan-search'){
+    $('#modal').close();
+    go('search',{query:'',category:'Tất cả'});
+    $('#screen .search-box input').focus();
+    return;
+  }
   if(action==='voice'){
     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
     showModal(component("dialogs/voice", { title: Recognition?'Đang lắng nghe':'Tìm bằng giọng nói', icon: icon('mic'), status: Recognition?'Nói tên sản phẩm bạn cần tìm.':'Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Vui lòng dùng ô tìm kiếm.' }));
@@ -287,7 +325,8 @@ document.addEventListener('submit',async event=>{
     const numeric=Number(data.price),name=data.name.trim(),aisle=data.aisle.trim().replace(/^Dãy\s*/i,''),shelf=data.shelf.trim().replace(/^Kệ\s*/i,'').toUpperCase();
     if(!name||!aisle||!shelf||!Number.isFinite(numeric)||numeric<=0){$('#form-error').textContent='Nhập tên, đơn giá hợp lệ, dãy và kệ của sản phẩm.';return;}
     const adding=state.page==='add',p=adding?{id:`product-${Date.now()}`,unit:'hộp',category:'Thực phẩm',image:'assets/hao-hao.png'}:currentProduct();
-    Object.assign(p,{name,description:data.description.trim(),price:numeric,stock:data.stock==='true',aisle,shelf});if(uploadImage)p.image=uploadImage;if(adding)products.push(p);
+    if(!categoryNames.includes(data.category)){$('#form-error').textContent='Chọn danh mục hợp lệ cho sản phẩm.';return;}
+    Object.assign(p,{name,category:data.category,description:data.description.trim(),price:numeric,stock:data.stock==='true',aisle,shelf});if(uploadImage)p.image=uploadImage;if(adding)products.push(p);
     if(state.editingReport){const report=reports.find(r=>r.id===state.editingReport);if(report)report.done=true;go('reports',{reportTab:'done',editingReport:null});}else go('manage');
     toast(adding?'Đã thêm sản phẩm':'Đã cập nhật sản phẩm');return;
   }
@@ -318,7 +357,6 @@ document.addEventListener('submit',async event=>{
     } finally {delete form.dataset.busy;if(submit)submit.disabled=false;}
     return;
   }
-  if(type==='barcode'){if(data.barcode==='893'){go('product',{product:'vina'});}else{toast('Không tìm thấy sản phẩm. Kiểm tra mã hoặc tìm bằng tên sản phẩm.');}return;}
 });
 document.addEventListener('input',event=>{
   if(event.target.closest('.otp-fields')){event.target.value=event.target.value.replace(/\D/g,'').slice(0,1);if(event.target.value)event.target.nextElementSibling?.focus();}
@@ -344,7 +382,7 @@ function readPageURL() {
     history.replaceState({page:'map'}, '', new URL('page/bando.html', document.baseURI));
   }
   state.query = params.get('query') || '';
-  state.category = params.get('category') || 'Tất cả';
+  state.category = categoryNames.includes(params.get('category')) ? params.get('category') : 'Tất cả';
 }
 window.addEventListener('popstate', () => {
   if ($('#modal')?.open) $('#modal').close();
