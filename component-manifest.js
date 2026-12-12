@@ -84,7 +84,6 @@ window.COMPONENT_FILES = [
   "shared/retry-search-button",
   "shared/logout-button",
   "shared/edit-map-button",
-  "shared/demo-role-selector",
   "shared/login-links",
   "shared/return-login-link"
 ];

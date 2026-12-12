@@ -339,6 +339,194 @@
     {
       "name": "Component cache contains only HTML fragments",
       "passed": true
+    },
+    {
+      "name": "Guest sees overview without route, target or editor",
+      "passed": true
+    },
+    {
+      "name": "Overview has no back button",
+      "passed": true
+    },
+    {
+      "name": "Guest cannot open map editor through navigation",
+      "passed": true
+    },
+    {
+      "name": "Guest direct editor URL redirects to overview",
+      "passed": true
+    },
+    {
+      "name": "Product action starts directions to selected shelf",
+      "passed": true
+    },
+    {
+      "name": "Directions retains back button",
+      "passed": true
+    },
+    {
+      "name": "Changing product updates route and destination",
+      "passed": true
+    },
+    {
+      "name": "Direction step resets on new destination",
+      "passed": true
+    },
+    {
+      "name": "Map tab always returns to overview",
+      "passed": true
+    },
+    {
+      "name": "Signed-in customer has no map edit access",
+      "passed": true
+    },
+    {
+      "name": "Signed-in customer editor guard",
+      "passed": true
+    },
+    {
+      "name": "Owner can enter map editor",
+      "passed": true
+    },
+    {
+      "name": "Owner changes shelf layout",
+      "passed": true
+    },
+    {
+      "name": "Overview uses updated shelf layout",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: home 320x568",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: map 320x568",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: edit 320x568",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: manage 320x568",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: home 390x844",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: map 390x844",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: edit 390x844",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: manage 390x844",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: home 768x650",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: map 768x650",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: edit 768x650",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: manage 768x650",
+      "passed": true
+    },
+    {
+      "name": "All visible controls use shared primitives",
+      "passed": true
+    },
+    {
+      "name": "Navigation uses real links with page URLs",
+      "passed": true
+    },
+    {
+      "name": "Primitive text escapes content",
+      "passed": true
+    },
+    {
+      "name": "Primitive color props and variants",
+      "passed": true
+    },
+    {
+      "name": "SVG paths preserved",
+      "passed": true
+    },
+    {
+      "name": "Position marker matches legend size, core, border and ring",
+      "passed": true
+    },
+    {
+      "name": "Shelf legend matches map fill and border",
+      "passed": true
+    },
+    {
+      "name": "Route has only one position marker",
+      "passed": true
+    },
+    {
+      "name": "Destination legend matches target shelf",
+      "passed": true
+    },
+    {
+      "name": "Saved root page has no back button",
+      "passed": true
+    },
+    {
+      "name": "Guest account has one login action and no registration shortcut",
+      "passed": true
+    },
+    {
+      "name": "Registration remains accessible from login",
+      "passed": true
+    },
+    {
+      "name": "Seven categories in horizontally scrollable row",
+      "passed": true
+    },
+    {
+      "name": "Category row scrolls to last item",
+      "passed": true
+    },
+    {
+      "name": "Milk category contains only milk products",
+      "passed": true
+    },
+    {
+      "name": "Home and filters use the same categories",
+      "passed": true
+    },
+    {
+      "name": "Product editor offers all categories",
+      "passed": true
+    },
+    {
+      "name": "Editing category updates filter results",
+      "passed": true
+    },
+    {
+      "name": "Empty category has helpful empty state",
+      "passed": true
+    },
+    {
+      "name": "Scan fallback has no manual barcode input",
+      "passed": true
+    },
+    {
+      "name": "Scan fallback focuses product-name search",
+      "passed": true
     }
   ],
   "errors": []
