@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+const tabs=await(await fetch('http://127.0.0.1:9223/json')).json();const ws=new WebSocket(tabs.find(t=>t.url.startsWith('http://127.0.0.1:8080')).webSocketDebuggerUrl);await new Promise(r=>ws.addEventListener('open',r,{once:true}));let id=0;const pending=new Map();ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const t=pending.get(m.id);pending.delete(m.id);m.error?t.reject(m.error):t.resolve(m.result)}};const send=(method,params)=>new Promise((resolve,reject)=>{const i=++id;pending.set(i,{resolve,reject});ws.send(JSON.stringify({id:i,method,params}))});const run=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
+await send('Network.enable',{});await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Page.navigate',{url:'http://127.0.0.1:8080/page/danhsachmuasam.html'});for(let i=0;i<100;i++){try{if(await run('!!document.querySelector("#app[aria-busy=false]")'))break}catch{}await new Promise(r=>setTimeout(r,50))}
+const checks=await run(`(()=>{
+ const snapshot=localStorage.getItem('ux-store-data-v1'),checks=[];const ok=(name,value)=>{checks.push({name,passed:!!value});if(!value)throw Error(name)};
+ try{
+  shopping=[];go('shopping');ok('Empty shopping list',!!document.querySelector('.empty'));
+  for(const id of ['vina','th','hao']){go('product',{product:id});document.querySelector('[data-action=add-shopping]').click()}
+  ok('Add three products',shopping.length===3);go('shopping');ok('Quantities editable',document.querySelectorAll('[data-action=shopping-quantity]').length===3);
+  loadData();ok('List persists',shopping.length===3);
+  const before=products.map(p=>[p.id,p.shelfQty,p.warehouseQty]);go('shopping-route');ok('Same shelf grouped',shoppingRoute.stops.length===2);
+  ok('Finite route paths',shoppingRoute.stops.every(s=>s.points.length>1)&&Number.isFinite(shoppingRoute.distance));
+  document.querySelector('[data-action=pick-shopping-stop]').click();ok('Completing stop updates remaining route',shoppingRoute.stops.length===1&&shopping.some(i=>i.picked));
+  document.querySelector('[data-action=pick-shopping-stop]').click();ok('All stops completed',shopping.every(i=>i.picked)&&shoppingRoute.stops.length===0);
+  ok('Picking does not decrement inventory',JSON.stringify(before)===JSON.stringify(products.map(p=>[p.id,p.shelfQty,p.warehouseQty])));
+  const q=StoreRouting.plan(3,3,['A1','A1','Z9']);ok('Invalid shelves excluded and duplicates merged',q.stops.length===1&&q.unreachable.includes('Z9'));
+  shopping=[{id:'dutch',quantity:1,picked:false}];invalidateShoppingRoute();go('shopping-route');ok('Out of stock excluded from route',shoppingRoute.stops.length===0&&document.querySelector('.empty'));
+  return checks;
+ }finally{localStorage.setItem('ux-store-data-v1',snapshot);loadData();invalidateShoppingRoute();go('shopping')}
+})()`);console.log(checks);fs.writeFileSync(new URL('./verification/shopping-checks.json',import.meta.url),JSON.stringify(checks,null,2));ws.close();

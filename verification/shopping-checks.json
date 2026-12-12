@@ -1,0 +1,46 @@
+[
+  {
+    "name": "Empty shopping list",
+    "passed": true
+  },
+  {
+    "name": "Add three products",
+    "passed": true
+  },
+  {
+    "name": "Quantities editable",
+    "passed": true
+  },
+  {
+    "name": "List persists",
+    "passed": true
+  },
+  {
+    "name": "Same shelf grouped",
+    "passed": true
+  },
+  {
+    "name": "Finite route paths",
+    "passed": true
+  },
+  {
+    "name": "Completing stop updates remaining route",
+    "passed": true
+  },
+  {
+    "name": "All stops completed",
+    "passed": true
+  },
+  {
+    "name": "Picking does not decrement inventory",
+    "passed": true
+  },
+  {
+    "name": "Invalid shelves excluded and duplicates merged",
+    "passed": true
+  },
+  {
+    "name": "Out of stock excluded from route",
+    "passed": true
+  }
+]

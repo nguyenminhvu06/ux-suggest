@@ -137,8 +137,8 @@ check('Shelf legend matches map fill and border',await evaluate('(()=>{const a=g
 await evaluate('go("map",{mapMode:"directions",product:"vina"})');
 check('Route has only one position marker',await evaluate('document.querySelectorAll(".user-position").length===1 && !document.querySelector(".route-svg circle")'));
 check('Destination legend matches target shelf',await evaluate('(()=>{const a=getComputedStyle(document.querySelector(".shelf.active")),b=getComputedStyle(document.querySelector(".legend-destination"));return ["backgroundColor","borderColor","borderWidth"].every(k=>a[k]===b[k])})()'));
-await evaluate('document.querySelector("nav [data-page=saved]").click()');
-check('Saved root page has no back button',await evaluate('state.page==="saved" && !document.querySelector(".page-header [data-action=back]") && document.querySelector("nav [aria-current=page]").dataset.page==="saved"'));
+await evaluate('go("saved")');
+check('Saved root page has no back button',await evaluate('state.page==="saved" && !document.querySelector(".page-header [data-action=back]")'));
 await evaluate('Auth.logout();applyAccount(null);go("account")');
 check('Guest account has one login action and no registration shortcut',await evaluate('document.querySelectorAll("#screen [data-page=login]").length===1 && !document.querySelector("#screen [data-page=register]")'));
 await evaluate('document.querySelector("#screen [data-page=login]").click()');

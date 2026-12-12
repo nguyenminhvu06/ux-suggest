@@ -357,6 +357,14 @@
       "passed": true
     },
     {
+      "name": "Direct page entry: danhsachmuasam.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: lotrinhlayhang.html",
+      "passed": true
+    },
+    {
       "name": "Component cache contains only HTML fragments",
       "passed": true
     },
