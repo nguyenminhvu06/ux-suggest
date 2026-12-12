@@ -23,7 +23,7 @@ async function waitForApp(page) {
 }
 await waitForApp('home');
 check('Index redirects to home page',await evaluate('location.pathname==="/page/trangchu.html" && document.querySelector("h1").textContent==="Tìm sản phẩm nhanh"'));
-await evaluate('go("reports")');
+await evaluate('setRole("owner");go("reports")');
 check('Navigation updates page URL',await evaluate('location.pathname==="/page/phanhoi.html"'));
 await send('Page.navigate',{url:'http://127.0.0.1:8080/page/phanhoi.html'});
 await waitForApp('reports');
@@ -79,7 +79,47 @@ for (const [page, filename] of Object.entries(routes)) {
   check(`Direct page entry: ${filename}.html`, ready);
 }
 check('Component cache contains only HTML fragments', await evaluate('Array.from(document.scripts).every(s=>!s.closest("#app"))'));
-await evaluate('go("reports",{reportTab:"pending"})');
+await evaluate('setRole("guest");go("map")');
+check('Guest sees overview without route, target or editor', await evaluate('document.querySelector("[data-map-mode=overview]") && !document.querySelector(".route-svg") && !document.querySelector(".shelf.active") && !document.querySelector("#screen [data-page=map-edit]")'));
+await evaluate('go("map-edit")');
+check('Guest cannot open map editor through navigation', await evaluate('state.page==="map" && !document.querySelector(".stepper")'));
+await send('Page.navigate',{url:'http://127.0.0.1:8080/page/suabando.html'});
+await waitForApp('map-page');
+check('Guest direct editor URL redirects to overview',await evaluate('location.pathname==="/page/bando.html" && state.role==="guest" && !document.querySelector(".stepper")'));
+await evaluate('go("product",{product:"vina"});document.querySelector("[data-action=directions]").click()');
+check('Product action starts directions to selected shelf',await evaluate('state.mapMode==="directions" && document.querySelector(".shelf.active").dataset.value==="A3" && location.search.includes("mode=directions")'));
+const routeA=await evaluate('document.querySelector(".route-svg path").getAttribute("d")');
+await evaluate('go("product",{product:"hao"});document.querySelector("[data-action=directions]").click()');
+check('Changing product updates route and destination',await evaluate(`document.querySelector('.shelf.active').dataset.value==='B1' && document.querySelector('.route-svg path').getAttribute('d')!==${JSON.stringify(routeA)}`));
+check('Direction step resets on new destination',await evaluate('state.step===0'));
+await evaluate('document.querySelector("nav [data-page=map]").click()');
+check('Map tab always returns to overview',await evaluate('state.mapMode==="overview" && !document.querySelector(".route-svg") && !location.search.includes("mode=" )'));
+await evaluate('setRole("customer");go("map")');
+check('Signed-in customer has no map edit access',await evaluate('!document.querySelector("#screen [data-page=map-edit]")'));
+await evaluate('go("map-edit")');
+check('Signed-in customer editor guard',await evaluate('state.page==="map"'));
+await evaluate('setRole("owner");go("map");document.querySelector("#screen [data-page=map-edit]").click()');
+check('Owner can enter map editor',await evaluate('state.page==="map-edit" && document.querySelectorAll(".stepper").length===2'));
+await evaluate('document.querySelector("[data-action=resize-map][data-key=cols][data-value=\\"1\\"]").click()');
+check('Owner changes shelf layout',await evaluate('document.querySelectorAll(".shelf").length===12'));
+await evaluate('go("map")');
+check('Overview uses updated shelf layout',await evaluate('document.querySelectorAll(".shelf").length===12'));
+for(const [role,mode] of [['guest','overview'],['guest','directions'],['owner','edit']]){
+ await evaluate(`setRole(${JSON.stringify(role)});go(${JSON.stringify(mode==='edit'?'map-edit':'map')},{mapMode:${JSON.stringify(mode)},product:'vina'})`);
+ const capture=await send('Page.captureScreenshot',{format:'png'});
+ fs.writeFileSync(new URL(`./verification/map-${mode}.png`,import.meta.url),Buffer.from(capture.data,'base64'));
+}
+for(const [width,height] of [[320,568],[390,844],[768,650]]){
+ await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
+ await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+ for(const page of ['home','map','edit','manage']){
+  await evaluate(`go(${JSON.stringify(page)})`);
+  console.log('VIEWPORT',width,height,page,await evaluate('JSON.stringify({h:innerHeight,shell:document.querySelector(".app-shell").getBoundingClientRect().height,nav:document.querySelector("nav").getBoundingClientRect().bottom,doc:document.documentElement.scrollHeight,sw:document.querySelector("#screen").scrollWidth,cw:document.querySelector("#screen").clientWidth})'));
+  check(`100dvh shell and bottom nav: ${page} ${width}x${height}`,await evaluate('Math.abs(document.querySelector(".app-shell").getBoundingClientRect().height-innerHeight)<1 && Math.abs(document.querySelector("nav").getBoundingClientRect().bottom-innerHeight)<1 && document.documentElement.scrollHeight<=innerHeight && document.querySelector("#screen").scrollWidth<=document.querySelector("#screen").clientWidth'));
+ }
+}
+await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+await evaluate('setRole("guest");go("map")');
 console.log(JSON.stringify({checks,errors},null,2));
 fs.writeFileSync(new URL('./verification/checks.json',import.meta.url),JSON.stringify({checks,errors},null,2));
 ws.close();
