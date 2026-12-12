@@ -145,7 +145,7 @@ function searchBox(value='',placeholder='Tìm sản phẩm...',context='search')
 }
 function filters() {return component("shared/filters", { chips: ['Tất cả',...categoryNames].map(c=>component("shared/filter-chip", { className: state.category===c?'active':'', value: c, pressed: state.category===c, label: c })).join('') });}
 function empty(title,description,button='') {return component("shared/empty-state", { icon: icon('search'), title: title, description: description, action: button });}
-function historyRow(item) {const live=products.find(p=>p.id===item.id);if(live)item={...item,name:live.name,location:position(live)};return component("shared/history-row", { productId: item.id||'', searchTerm: escapeHTML(item.name), clockIcon: icon('clock'), name: escapeHTML(item.name), location: escapeHTML(item.location), chevronIcon: icon('chevron','chevron') });}
+function historyRow(item) {const live=products.find(p=>p.id===item.id);if(live)item={...item,name:live.name,location:position(live)};return component("shared/history-row", { productId: item.id||'', searchTerm: escapeHTML(item.name), clockIcon: icon('clock'), name: escapeHTML(item.name), location: escapeHTML(item.location), closeIcon: icon('close') });}
 function productRow(p,mode='search') {
   const actions = mode==='manage' ? component("shared/product-actions", { productId: p.id, deleteLabel: escapeHTML(p.name), closeIcon: icon('close'), editProductId: p.id, editLabel: escapeHTML(p.name), editIcon: icon('edit') }) : mode==='saved' ? component("shared/remove-saved-button", { productId: p.id, name: escapeHTML(p.name), closeIcon: icon('close') }) : component('shared/shopping-quick-add',{id:p.id,name:p.name,icon:icon('cart-add')});
   return component("shared/product-card", { productId: p.id, buttonLabel: escapeHTML(p.name), image: p.image, imageAlt: escapeHTML(p.name), name: escapeHTML(p.name), details: mode==='search'?component("shared/product-location-stock", { location: position(p), stockClass: p.stock?'':'out', stockLabel: Inventory.label(p) }):component("shared/product-price-location", { price: price(p), stockClass: p.stock?'stock':'out', stockLabel: Inventory.label(p), location: position(p) }), actions: actions });
@@ -377,7 +377,7 @@ function renderMap() {
 }
 function renderHistory() {
   const query=normalize(state.historyQuery||'');
-  return component("screens/history", { header: header('Lịch sử tìm kiếm'), searchBox: searchBox(state.historyQuery||'','Tìm kiếm lịch sử','history-search'), clearAction:historyItems.length?UI.render('button',{text:'Xóa lịch sử',className:'text-link full-width',attributes:{'data-action':'clear-history'}}):'', rows: historyItems.filter(h=>normalize(h.name).includes(query)).map(historyRow).join('') || empty('Chưa có lịch sử phù hợp','Tìm và mở một sản phẩm để xem lại tại đây.') });
+  return component("screens/history", { header: header('Lịch sử tìm kiếm'), searchBox: searchBox(state.historyQuery||'','Tìm kiếm lịch sử','history-search'), clearAction:historyItems.length?UI.render('button',{text:'Xóa tất cả',className:'text-link',attributes:{'data-action':'clear-history'}}):'', rows: historyItems.filter(h=>normalize(h.name).includes(query)).map(historyRow).join('') || empty('Chưa có lịch sử phù hợp','Tìm và mở một sản phẩm để xem lại tại đây.') });
 }
 function renderProfile() {
   const edit=state.page==='profile-edit';
@@ -468,6 +468,7 @@ document.addEventListener('click',event=>{
     catch(error){toast(error.message);}return;
   }
   if(action==='clear-history'){historyItems=[];render();toast('Đã xóa lịch sử tìm kiếm');return;}
+  if(action==='remove-history-item'){historyItems=historyItems.filter(h=>h.id!==id);render();return;}
   if(action==='start-sale-scan'){scanPurpose='sales';go('scanner');startSaleCamera();return;}
   if(action==='retry-scanner'){startSaleCamera();return;}
   if(action==='edit-sale'){const line=saleLines.find(l=>l.id===id);if(line){saleEditDraft=structuredClone(line);go('sale-edit');}return;}
