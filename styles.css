@@ -37,3 +37,4 @@ html,body{height:100%;overflow:hidden}body{padding:0}#app{height:100dvh}.app-she
 .product-feedback{margin-top:12px;font-size:14px}
 .shopping-quick-add{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border-radius:11px;background:var(--soft);color:var(--green)}.shopping-quick-add .icon{width:24px;height:24px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+.recent-search-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.recent-search-heading h2{margin:0}.recent-search-heading .text-link{font-size:14px}
