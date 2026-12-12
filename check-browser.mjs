@@ -1,0 +1,86 @@
+import fs from 'node:fs';
+const tabs = await (await fetch('http://127.0.0.1:9223/json')).json();
+const tab = tabs.find(t=>t.url.startsWith('http://127.0.0.1:8080'));
+if(!tab)throw new Error('App tab not found');
+const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise(resolve=>ws.addEventListener('open',resolve,{once:true}));
+let id=0;const pending=new Map();const errors=[];
+ws.addEventListener('message',event=>{const m=JSON.parse(event.data);if(m.id){const task=pending.get(m.id);if(task){pending.delete(m.id);m.error?task.reject(new Error(m.error.message)):task.resolve(m.result);}}if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);});
+function send(method,params={}){return new Promise((resolve,reject)=>{const i=++id;pending.set(i,{resolve,reject});ws.send(JSON.stringify({id:i,method,params}));});}
+async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw new Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
+const checks=[];
+function check(name,value){checks.push({name,passed:!!value});if(!value)throw new Error('FAILED: '+name);}
+await send('Runtime.enable');
+await send('Page.enable');
+await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+await send('Page.navigate',{url:'http://127.0.0.1:8080/'});
+async function waitForApp(page) {
+  const deadline=Date.now()+15000;
+  while(Date.now()<deadline){
+    try { if(await evaluate(`document.querySelector('#app[aria-busy="false"]') !== null && document.querySelector('#screen')?.classList.contains(${JSON.stringify(page)})`)) return; } catch {}
+    await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  throw new Error('App did not load: '+page);
+}
+await waitForApp('home');
+check('Index redirects to home page',await evaluate('location.pathname==="/page/trangchu.html" && document.querySelector("h1").textContent==="Tìm sản phẩm nhanh"'));
+await evaluate('go("reports")');
+check('Navigation updates page URL',await evaluate('location.pathname==="/page/phanhoi.html"'));
+await send('Page.navigate',{url:'http://127.0.0.1:8080/page/phanhoi.html'});
+await waitForApp('reports');
+await evaluate('document.fonts.ready');
+check('Initial feedback screen',await evaluate('document.querySelector("h1").textContent === "Phản hồi khách hàng"'));
+check('Two today reports and one yesterday report',await evaluate('document.querySelectorAll(".report-card").length===3'));
+await send('Page.enable');
+let shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.mkdirSync(new URL('./verification/',import.meta.url),{recursive:true});fs.writeFileSync(new URL('./verification/reports.png',import.meta.url),Buffer.from(shot.data,'base64'));
+console.log('Initial layout',await evaluate('JSON.stringify({header:document.querySelector("h1").getBoundingClientRect().toJSON(),button:document.querySelector(".update-product").getBoundingClientRect().toJSON(),nav:document.querySelector("nav").getBoundingClientRect().toJSON(),overflow:document.documentElement.scrollWidth>innerWidth})'));
+await evaluate('document.querySelector("[data-action=report-edit]").click()');
+check('Open product editor',await evaluate('document.querySelector("h1").textContent==="Chỉnh sửa sản phẩm"'));
+await evaluate('document.querySelector("[name=price]").value="5500";document.querySelector("[data-form=product-edit]").requestSubmit()');
+check('Update resolves selected report',await evaluate('document.querySelector("[role=tab][aria-selected=true]").textContent==="Đã xử lý" && document.querySelectorAll(".report-card").length===1'));
+await evaluate('document.querySelector("nav [data-page=home]").click()');
+check('Home navigation',await evaluate('document.querySelector("h1").textContent==="Tìm sản phẩm nhanh"'));
+shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(new URL('./verification/home.png',import.meta.url),Buffer.from(shot.data,'base64'));
+await evaluate('document.querySelector("[name=query]").value="Sữa";document.querySelector("[data-form=search]").requestSubmit()');
+check('Search returns three milk products',await evaluate('document.querySelectorAll(".product-row").length===3'));
+await evaluate('document.querySelector("[data-action=product][data-id=vina]").click()');
+check('Product detail',await evaluate('document.querySelector("h2").textContent==="Sữa Vinamilk"'));
+await evaluate('document.querySelector("[data-action=save]").click();document.querySelector("nav [data-page=saved]").click()');
+check('Unsave updates saved list',await evaluate('document.querySelectorAll(".product-row").length===3'));
+await evaluate('document.querySelector("nav [data-page=home]").click();document.querySelector("[data-action=history-item][data-id=vina]").click();document.querySelector("[data-action=feedback]").click()');
+check('Feedback modal opens',await evaluate('document.querySelector("dialog").open'));
+await evaluate('document.querySelector("dialog textarea").value="Kiểm tra vị trí";document.querySelector("[data-form=feedback]").requestSubmit()');
+check('Submit feedback closes dialog',await evaluate('!document.querySelector("dialog").open'));
+await evaluate('document.querySelector("nav [data-page=map]").click()');
+check('Map shelves',await evaluate('document.querySelectorAll(".shelf").length===9'));
+await evaluate('document.querySelector("nav [data-page=account]").click();document.querySelector("[data-page=manage]").click();document.querySelector("[data-action=add]").click()');
+await evaluate('for(const [key,value] of Object.entries({name:"Sản phẩm kiểm tra",description:"Mô tả kiểm tra",price:"12000",aisle:"2",shelf:"B2"})){document.querySelector(`[name="${key}"]`).value=value}document.querySelector("[data-form=product-edit]").requestSubmit()');
+check('Add product',await evaluate('document.querySelectorAll(".product-row").length===5'));
+await evaluate('document.querySelector(".product-row:last-child [data-action=delete]").click();document.querySelector("[data-action=confirm-delete]").click()');
+check('Delete product',await evaluate('document.querySelectorAll(".product-row").length===4'));
+for(const width of [320,390,768]){
+ await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
+ for(const page of ['reports','home','search','product','account','edit','map','saved','manage','login','register','forgot','otp','reset','profile','profile-edit']){
+  await evaluate(`go(${JSON.stringify(page)})`);
+  const info=await evaluate('JSON.stringify({overflow:document.documentElement.scrollWidth>innerWidth,broken:Array.from(document.images).filter(i=>i.complete&&!i.naturalWidth).length})');
+  const parsed=JSON.parse(info);check(`${page} at ${width}px`,!parsed.overflow&&!parsed.broken);
+ }
+}
+await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+const routes = await evaluate('pageRoutes');
+for (const [page, filename] of Object.entries(routes)) {
+  await send('Page.navigate', {url:`http://127.0.0.1:8080/page/${filename}.html`});
+  const deadline = Date.now() + 15000;
+  let ready = false;
+  while(Date.now() < deadline) {
+    try { ready = await evaluate(`document.querySelector('#app[aria-busy="false"]') !== null && document.querySelector('h1') !== null && state.page === ${JSON.stringify(page)}`); } catch {}
+    if(ready) break;
+    await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  check(`Direct page entry: ${filename}.html`, ready);
+}
+check('Component cache contains only HTML fragments', await evaluate('Array.from(document.scripts).every(s=>!s.closest("#app"))'));
+await evaluate('go("reports",{reportTab:"pending"})');
+console.log(JSON.stringify({checks,errors},null,2));
+fs.writeFileSync(new URL('./verification/checks.json',import.meta.url),JSON.stringify({checks,errors},null,2));
+ws.close();
+if(errors.length)process.exitCode=1;

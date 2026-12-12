@@ -1,0 +1,345 @@
+{
+  "checks": [
+    {
+      "name": "Index redirects to home page",
+      "passed": true
+    },
+    {
+      "name": "Navigation updates page URL",
+      "passed": true
+    },
+    {
+      "name": "Initial feedback screen",
+      "passed": true
+    },
+    {
+      "name": "Two today reports and one yesterday report",
+      "passed": true
+    },
+    {
+      "name": "Open product editor",
+      "passed": true
+    },
+    {
+      "name": "Update resolves selected report",
+      "passed": true
+    },
+    {
+      "name": "Home navigation",
+      "passed": true
+    },
+    {
+      "name": "Search returns three milk products",
+      "passed": true
+    },
+    {
+      "name": "Product detail",
+      "passed": true
+    },
+    {
+      "name": "Unsave updates saved list",
+      "passed": true
+    },
+    {
+      "name": "Feedback modal opens",
+      "passed": true
+    },
+    {
+      "name": "Submit feedback closes dialog",
+      "passed": true
+    },
+    {
+      "name": "Map shelves",
+      "passed": true
+    },
+    {
+      "name": "Add product",
+      "passed": true
+    },
+    {
+      "name": "Delete product",
+      "passed": true
+    },
+    {
+      "name": "reports at 320px",
+      "passed": true
+    },
+    {
+      "name": "home at 320px",
+      "passed": true
+    },
+    {
+      "name": "search at 320px",
+      "passed": true
+    },
+    {
+      "name": "product at 320px",
+      "passed": true
+    },
+    {
+      "name": "account at 320px",
+      "passed": true
+    },
+    {
+      "name": "edit at 320px",
+      "passed": true
+    },
+    {
+      "name": "map at 320px",
+      "passed": true
+    },
+    {
+      "name": "saved at 320px",
+      "passed": true
+    },
+    {
+      "name": "manage at 320px",
+      "passed": true
+    },
+    {
+      "name": "login at 320px",
+      "passed": true
+    },
+    {
+      "name": "register at 320px",
+      "passed": true
+    },
+    {
+      "name": "forgot at 320px",
+      "passed": true
+    },
+    {
+      "name": "otp at 320px",
+      "passed": true
+    },
+    {
+      "name": "reset at 320px",
+      "passed": true
+    },
+    {
+      "name": "profile at 320px",
+      "passed": true
+    },
+    {
+      "name": "profile-edit at 320px",
+      "passed": true
+    },
+    {
+      "name": "reports at 390px",
+      "passed": true
+    },
+    {
+      "name": "home at 390px",
+      "passed": true
+    },
+    {
+      "name": "search at 390px",
+      "passed": true
+    },
+    {
+      "name": "product at 390px",
+      "passed": true
+    },
+    {
+      "name": "account at 390px",
+      "passed": true
+    },
+    {
+      "name": "edit at 390px",
+      "passed": true
+    },
+    {
+      "name": "map at 390px",
+      "passed": true
+    },
+    {
+      "name": "saved at 390px",
+      "passed": true
+    },
+    {
+      "name": "manage at 390px",
+      "passed": true
+    },
+    {
+      "name": "login at 390px",
+      "passed": true
+    },
+    {
+      "name": "register at 390px",
+      "passed": true
+    },
+    {
+      "name": "forgot at 390px",
+      "passed": true
+    },
+    {
+      "name": "otp at 390px",
+      "passed": true
+    },
+    {
+      "name": "reset at 390px",
+      "passed": true
+    },
+    {
+      "name": "profile at 390px",
+      "passed": true
+    },
+    {
+      "name": "profile-edit at 390px",
+      "passed": true
+    },
+    {
+      "name": "reports at 768px",
+      "passed": true
+    },
+    {
+      "name": "home at 768px",
+      "passed": true
+    },
+    {
+      "name": "search at 768px",
+      "passed": true
+    },
+    {
+      "name": "product at 768px",
+      "passed": true
+    },
+    {
+      "name": "account at 768px",
+      "passed": true
+    },
+    {
+      "name": "edit at 768px",
+      "passed": true
+    },
+    {
+      "name": "map at 768px",
+      "passed": true
+    },
+    {
+      "name": "saved at 768px",
+      "passed": true
+    },
+    {
+      "name": "manage at 768px",
+      "passed": true
+    },
+    {
+      "name": "login at 768px",
+      "passed": true
+    },
+    {
+      "name": "register at 768px",
+      "passed": true
+    },
+    {
+      "name": "forgot at 768px",
+      "passed": true
+    },
+    {
+      "name": "otp at 768px",
+      "passed": true
+    },
+    {
+      "name": "reset at 768px",
+      "passed": true
+    },
+    {
+      "name": "profile at 768px",
+      "passed": true
+    },
+    {
+      "name": "profile-edit at 768px",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: trangchu.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: timkiem.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: chitietsanpham.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: bando.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: daluu.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: taikhoan.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: phanhoi.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: quanlysanpham.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: suasanpham.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: themsanpham.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: lichsu.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: thongtincanhan.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: suathongtin.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: dangnhap.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: dangky.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: quenmatkhau.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: otp.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: datlaimatkhau.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: doimatkhauthanhcong.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: suabando.html",
+      "passed": true
+    },
+    {
+      "name": "Direct page entry: quanlykhachhang.html",
+      "passed": true
+    },
+    {
+      "name": "Component cache contains only HTML fragments",
+      "passed": true
+    }
+  ],
+  "errors": []
+}
