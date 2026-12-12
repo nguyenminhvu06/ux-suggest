@@ -9,7 +9,7 @@ const checks=await run(`(async()=>{
  try{
   const actor=await Auth.login({phone:'0300000000',password:'admin123'});applyAccount(actor);go('account');
   ok('Owner has management label and no duplicate inventory menu',document.querySelector('h1').textContent==='Quản lý'&&!document.querySelector('#screen [data-page=inventory]')&&document.querySelector('nav [data-page=account]').textContent.trim()==='Quản lý');
-  go('manage');ok('Product management links history',!!document.querySelector('#screen [data-page=inventory]'));
+  go('manage');ok('Product management opens product list',!!document.querySelector('.product-list'));
   go('edit',{product:'vina'});ok('Product editor has quantities without reason field',!!document.querySelector('[name=shelfQty]')&&!document.querySelector('[name=quantityReason]'));
   document.querySelector('[name=shelfQty]').value=10;document.querySelector('[data-form=product-edit]').requestSubmit();
   ok('Quantity adjustment saves without typing a reason',state.page==='manage'&&products.find(p=>p.id==='vina').shelfQty===10&&movements[0].type==='count');

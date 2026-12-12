@@ -17,13 +17,14 @@ window.AppData = (() => {
   function seed(baseProducts,baseReports){
     const products=baseProducts.map(p=>({...p,floor:2}));
     extra.forEach(([id,name,price,unit,index,shelf],i)=>products.push({id,name,price,unit,category:categories[index],shelf,aisle:shelf.slice(1),floor:i%3+1,stock:true,image:`assets/category-${['food','milk','drink','spice','snack','cleaning','personal'][index]}.svg`,description:`${name}. Xem vị trí dãy, kệ và tầng để tìm sản phẩm trong cửa hàng.`}));
+    products.forEach((p,index)=>{p.face=index%2?'B':'A';});
     return {products,reports:baseReports.map(r=>({...r})),saved:[],history:[],rows:3,cols:3};
   }
   function load(baseProducts,baseReports){
     try{
       const raw=localStorage.getItem(KEY);
-      if(raw!==null){const data=JSON.parse(raw);if(Array.isArray(data.products)&&Array.isArray(data.reports)&&Array.isArray(data.history)&&Array.isArray(data.saved)&&Number.isInteger(data.rows)&&data.rows>=2&&data.rows<=5&&Number.isInteger(data.cols)&&data.cols>=2&&data.cols<=5)return Inventory.migrate(data);}
-      const initial=Inventory.migrate(seed(baseProducts,baseReports));localStorage.setItem(KEY,JSON.stringify(initial));return initial;
+      if(raw!==null){const data=JSON.parse(raw);if(Array.isArray(data.products)&&Array.isArray(data.reports)&&Array.isArray(data.history)&&Array.isArray(data.saved)&&Number.isInteger(data.rows)&&data.rows>=2&&data.rows<=5&&Number.isInteger(data.cols)&&data.cols>=2&&data.cols<=5)return Shelves.migrate(Inventory.migrate(data));}
+      const initial=Shelves.migrate(Inventory.migrate(seed(baseProducts,baseReports)));localStorage.setItem(KEY,JSON.stringify(initial));return initial;
     }catch(error){throw new Error('Không thể tải dữ liệu đã lưu. Kiểm tra quyền lưu trữ rồi thử lại.');}
   }
   function save(data){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{throw new Error('Không thể lưu thay đổi. Kiểm tra dung lượng và quyền lưu trữ.');}}

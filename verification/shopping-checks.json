@@ -72,7 +72,7 @@
     "passed": true
   },
   {
-    "name": "Same shelf grouped",
+    "name": "Same shelf and face grouped",
     "passed": true
   },
   {
@@ -80,11 +80,19 @@
     "passed": true
   },
   {
-    "name": "Completing stop updates remaining route",
+    "name": "Completing stop removes picked products",
     "passed": true
   },
   {
-    "name": "All stops completed",
+    "name": "Back list contains only unpicked products",
+    "passed": true
+  },
+  {
+    "name": "Picked product removal persists",
+    "passed": true
+  },
+  {
+    "name": "All stops completed with empty shopping list",
     "passed": true
   },
   {
@@ -97,6 +105,18 @@
   },
   {
     "name": "Out of stock excluded from route",
+    "passed": true
+  },
+  {
+    "name": "Home shows only five recent searches",
+    "passed": true
+  },
+  {
+    "name": "Recent searches has All link beside title",
+    "passed": true
+  },
+  {
+    "name": "Map summary has spacing before find-product button",
     "passed": true
   }
 ]

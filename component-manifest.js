@@ -46,6 +46,8 @@ window.COMPONENT_FILES = [
   "shared/map-unavailable",
   "shared/map-shelf-dialog",
   "screens/map",
+  "shared/physical-shelf",
+  "shared/shelf-editor",
   "screens/history",
   "shared/profile-value",
   "screens/profile",

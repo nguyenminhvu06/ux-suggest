@@ -1,35 +1,32 @@
 'use strict';
-// Orthogonal aisle graph; Dijkstra for walking paths, exact open-tour DP up to 12 stops.
-window.StoreRouting = (()=>{
- function plan(rows,cols,shelves,start={x:18,y:95}){
-  const gx=8,gy=9.5,cw=(88-gx*(cols-1))/cols,ch=(78-gy*(rows-1))/rows;
-  const xs=[3,...Array.from({length:cols-1},(_,i)=>6+(i+1)*(cw+gx)-gx/2),97];
-  const ys=[5,...Array.from({length:rows-1},(_,i)=>11+(i+1)*(ch+gy)-gy/2),95];
-  const nodes=[],edges=[];for(let y=0;y<ys.length;y++)for(let x=0;x<xs.length;x++){nodes.push({x:xs[x],y:ys[y]});edges.push([]);}
-  const link=(a,b)=>{const d=Math.abs(nodes[a].x-nodes[b].x)+Math.abs(nodes[a].y-nodes[b].y);edges[a].push([b,d]);edges[b].push([a,d]);};
-  for(let y=0;y<ys.length;y++)for(let x=0;x<xs.length;x++){const i=y*xs.length+x;if(x)link(i,i-1);if(y)link(i,i-xs.length);}
-  function attach(point,vertical){
-   const id=nodes.length;nodes.push(point);edges.push([]);
-   for(let i=0;i<id;i++)if(vertical?nodes[i].x===point.x:nodes[i].y===point.y)link(id,i);
-   return id;
+// Visibility graph around shelf rectangles, Dijkstra, exact open tour <=12 stops.
+window.StoreRouting=(()=>{
+ function plan(layout,destinations,start={x:18,y:95},legacyStart){
+  if(typeof layout==='number'){const rows=layout,cols=destinations,codes=start;layout=Shelves.seed(rows,cols);destinations=codes.map(code=>({shelfId:layout.find(s=>s.code===code)?.id||code,face:'A'}));start=legacyStart||{x:18,y:95};}
+  const obstacles=layout.map(s=>{const r=Shelves.rect(s);return {left:r.left-.8,right:r.right+.8,top:r.top-.8,bottom:r.bottom+.8};});
+  const inside=p=>obstacles.some(r=>p.x>r.left+1e-7&&p.x<r.right-1e-7&&p.y>r.top+1e-7&&p.y<r.bottom-1e-7);
+  const targets=[],unreachable=[],seen=new Set();
+  for(const d of destinations){const key=d.shelfId+'|'+d.face;if(seen.has(key))continue;seen.add(key);const shelf=layout.find(s=>s.id===d.shelfId);
+   if(!shelf||!Shelves.faces(shelf).includes(d.face)){unreachable.push(key);continue;}
+   const point=Shelves.target(shelf,d.face);if(inside(point)||point.x<1||point.x>99||point.y<1||point.y>99){unreachable.push(key);continue;}
+   targets.push({...point,shelf:shelf.code,shelfId:shelf.id,face:d.face,key});
   }
-  const origin=attach(start,xs.includes(start.x)),targets=[],unreachable=[];
-  for(const shelf of [...new Set(shelves)]){
-   const match=/^([A-Z])(\d+)$/.exec(shelf),r=match?match[1].charCodeAt(0)-65:-1,c=match?Number(match[2])-1:-1;
-   if(r<0||r>=rows||c<0||c>=cols){unreachable.push(shelf);continue;}
-   const lane=c===0?3:xs[c],y=11+r*(ch+gy)+ch/2;
-   const node=attach({x:lane,y},true);targets.push({shelf,node,x:lane,y});
-  }
-  function shortest(source){const dist=nodes.map(()=>Infinity),prev=nodes.map(()=>-1),seen=new Set();dist[source]=0;
-   for(let k=0;k<nodes.length;k++){let u=-1;for(let i=0;i<nodes.length;i++)if(!seen.has(i)&&(u<0||dist[i]<dist[u]))u=i;if(u<0||!Number.isFinite(dist[u]))break;seen.add(u);for(const [v,w]of edges[u])if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u;}}
-   return {dist,prev};}
-  const all=[origin,...targets.map(t=>t.node)],paths=all.map(shortest),n=targets.length;let order=[];
-  if(n&&n<=12){const dp=new Map(),parent=new Map();for(let j=0;j<n;j++)dp.set(`${1<<j},${j}`,paths[0].dist[all[j+1]]);
-   for(let mask=1;mask<(1<<n);mask++)for(let j=0;j<n;j++){const key=`${mask},${j}`,cost=dp.get(key);if(cost===undefined)continue;for(let k=0;k<n;k++)if(!(mask&(1<<k))){const next=`${mask|(1<<k)},${k}`,value=cost+paths[j+1].dist[all[k+1]];if(value<(dp.get(next)??Infinity)){dp.set(next,value);parent.set(next,j);}}}
-   let mask=(1<<n)-1,last=0;for(let j=1;j<n;j++)if(dp.get(`${mask},${j}`)<dp.get(`${mask},${last}`))last=j;
-   while(mask){order.unshift(last);const old=last;last=parent.get(`${mask},${last}`);mask^=1<<old;}
-  }else{const left=new Set(targets.map((_,i)=>i));let at=0;while(left.size){let best=[...left].sort((a,b)=>paths[at].dist[all[a+1]]-paths[at].dist[all[b+1]])[0];order.push(best);left.delete(best);at=best+1;}}
-  let at=0,distance=0;const stops=order.map(index=>{const dest=all[index+1],points=[];let cursor=dest;while(cursor!==-1){points.unshift(nodes[cursor]);if(cursor===all[at])break;cursor=paths[at].prev[cursor];}distance+=paths[at].dist[dest];at=index+1;return {...targets[index],points};});
+  const xs=[...new Set([1,99,start.x,...targets.map(t=>t.x),...obstacles.flatMap(r=>[r.left,r.right])])].filter(x=>x>=1&&x<=99).sort((a,b)=>a-b);
+  const ys=[...new Set([1,99,start.y,...targets.map(t=>t.y),...obstacles.flatMap(r=>[r.top,r.bottom])])].filter(y=>y>=1&&y<=99).sort((a,b)=>a-b);
+  const nodes=[],lookup=new Map(),edges=[];
+  for(const y of ys)for(const x of xs)if(!inside({x,y})){lookup.set(x+','+y,nodes.length);nodes.push({x,y});edges.push([]);}
+  function clear(a,b){return !obstacles.some(r=>a.x===b.x?a.x>r.left+1e-7&&a.x<r.right-1e-7&&Math.max(a.y,b.y)>r.top+1e-7&&Math.min(a.y,b.y)<r.bottom-1e-7:a.y>r.top+1e-7&&a.y<r.bottom-1e-7&&Math.max(a.x,b.x)>r.left+1e-7&&Math.min(a.x,b.x)<r.right-1e-7);}
+  function connect(ids){for(let k=1;k<ids.length;k++){const a=ids[k-1],b=ids[k];if(clear(nodes[a],nodes[b])){const w=Math.abs(nodes[a].x-nodes[b].x)+Math.abs(nodes[a].y-nodes[b].y);edges[a].push([b,w]);edges[b].push([a,w]);}}}
+  for(const y of ys)connect(xs.map(x=>lookup.get(x+','+y)).filter(i=>i!==undefined));for(const x of xs)connect(ys.map(y=>lookup.get(x+','+y)).filter(i=>i!==undefined));
+  function shortest(source){const dist=nodes.map(()=>Infinity),prev=nodes.map(()=>-1),used=new Set();if(source===undefined)return {dist,prev};dist[source]=0;
+   for(let k=0;k<nodes.length;k++){let u=-1;for(let i=0;i<nodes.length;i++)if(!used.has(i)&&(u<0||dist[i]<dist[u]))u=i;if(u<0||!Number.isFinite(dist[u]))break;used.add(u);for(const [v,w]of edges[u])if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u;}}return {dist,prev};}
+  const origin=lookup.get(start.x+','+start.y),first=shortest(origin),valid=targets.filter(t=>{t.node=lookup.get(t.x+','+t.y);if(!Number.isFinite(first.dist[t.node])){unreachable.push(t.key);return false;}return true;});
+  const all=[origin,...valid.map(t=>t.node)],paths=[first,...valid.map(t=>shortest(t.node))],n=valid.length;let order=[];
+  if(n&&n<=12){const dp=new Map(),parents=new Map();for(let j=0;j<n;j++)dp.set(`${1<<j},${j}`,first.dist[all[j+1]]);
+   for(let mask=1;mask<1<<n;mask++)for(let j=0;j<n;j++){const cost=dp.get(`${mask},${j}`);if(cost===undefined)continue;for(let k=0;k<n;k++)if(!(mask&1<<k)){const key=`${mask|1<<k},${k}`,v=cost+paths[j+1].dist[all[k+1]];if(v<(dp.get(key)??Infinity)){dp.set(key,v);parents.set(key,j);}}}
+   let mask=(1<<n)-1,last=0;for(let j=1;j<n;j++)if(dp.get(`${mask},${j}`)<dp.get(`${mask},${last}`))last=j;while(mask){order.unshift(last);const prev=parents.get(`${mask},${last}`);mask^=1<<last;last=prev;}
+  }else{let at=0;const left=new Set(valid.map((_,i)=>i));while(left.size){const best=[...left].sort((a,b)=>paths[at].dist[all[a+1]]-paths[at].dist[all[b+1]])[0];order.push(best);left.delete(best);at=best+1;}}
+  let at=0,distance=0;const stops=order.map(index=>{const points=[];for(let c=all[index+1];c!==-1;c=paths[at].prev[c]){points.unshift(nodes[c]);if(c===all[at])break;}distance+=paths[at].dist[all[index+1]];at=index+1;return {...valid[index],points};});
   return {stops,unreachable,distance,exact:n<=12};
  }
  return Object.freeze({plan});

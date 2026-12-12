@@ -115,13 +115,23 @@ Muốn thêm component: tạo file `.html`, thêm tên vào `component-manifest.
 
 Khung app cao đúng `100dvh`, kể cả khi xem trên desktop. Nội dung `#screen` cuộn độc lập, thanh điều hướng giữ ở đáy, không kéo dài toàn trang. Có tính safe-area phía dưới cho thiết bị hỗ trợ.
 
+## Kệ vật lý và vị trí sản phẩm
+
+- `shelves.js` quản lý kệ độc lập: ID cố định, mã, tâm x/y, kích thước theo % mặt bằng, hướng 0/90°, một/hai mặt, số tầng từng mặt. Không có khoang. Mặt A/B đi theo hướng xoay của kệ.
+- Sản phẩm liên kết `shelfId + face + floor`, hiển thị Kệ · Mặt · Tầng, tầng đếm từ dưới lên. Mã kệ không phụ thuộc hàng/cột. Di chuyển kệ không thay ID hoặc liên kết hàng.
+- Dữ liệu cũ tự chuyển sang kệ có ID, mặc định mặt A nếu chưa khai báo; dữ liệu mới có mẫu cả A/B. Không phải reset tài khoản. Form sản phẩm chọn Kệ → Mặt → Tầng phụ thuộc, nhập trực tiếp tồn kệ/kho và đơn vị tính.
+- Kích thước: `width` là chiều sâu, `height` là chiều dài; chiều dài ≥ chiều sâu ≥ một ô lưới (2% mặt bằng). Hai mặt A/B nằm dọc cạnh chiều dài. Kệ vuông giữ hướng A/B, resize không tự xoay. Form nhập số nguyên ô; dữ liệu init và kệ mới bám grid, kệ mới tìm chỗ trống. Hai cạnh chạm nhau không tính chồng.
+- Chỉnh bản đồ: chạm chọn ngay, kéo để di chuyển; double-click chuyển Move/Resize, kéo một trong bốn điểm tròn để resize, góc đối diện giữ cố định; nút Xoay 90° đổi hướng. Resize chặn tại hình vuông, không cho chiều sâu vượt chiều dài. Chỉnh kích thước, hướng xoay, số mặt/tầng; thêm/xóa kệ, Lưu/Hủy bản nháp. Chặn chồng kệ, vượt biên, xóa kệ có hàng, làm mất mặt/tầng có hàng hoặc chặn lối tiếp cận.
+- `routing.js` xây visibility graph quanh hình chữ nhật kệ (có khoảng hở), Dijkstra cho đoạn đi; tối ưu thứ tự ghé <=12 điểm, gợi ý gần nhất nếu nhiều hơn. Điểm dừng là Kệ + Mặt, dùng chung cho một món và danh sách. Không đi xuyên kệ. Đây là hình học sơ đồ, chưa quy đổi mét hay mô hình kích thước cơ thể người.
+- Kiểm tra `check-physical-shelves.mjs` xác minh chuyển dữ liệu, lưu trực tiếp tồn, mặt/tầng, di chuyển/xoay giữ liên kết, chặn xóa kệ có hàng, hai mặt cùng kệ là hai điểm dừng. Các test grid cũ trong `check-browser.mjs` cần được chuyển sang hình học mới trước khi dùng làm bộ kiểm thử đầy đủ.
+
 ## Quản lý số lượng
 
 - `inventory.js` chuyển dữ liệu cũ sang `shelfQty`, `warehouseQty`, `updatedAt`, giữ các dữ liệu còn lại. Cờ `stock` là giá trị dẫn xuất, không còn lựa chọn Còn/Hết hàng thủ công.
-- Chủ cửa hàng: Quản lý sản phẩm cho chỉnh thông tin, mã vạch, tồn kệ/kho và vị trí trong một form. Đổi tồn bắt buộc lý do, được ghi lịch sử kiểm kê. Quản lý số lượng (`page/quanlysoluong.html`) chỉ còn Tồn hàng/Lịch sử, phục vụ nhập/chuyển kho; không chứa tab bán.
+- Chủ cửa hàng chỉnh thông tin, mã vạch, tồn kệ/kho và vị trí trong một form Quản lý sản phẩm. Số lượng nhập trực tiếp; không có nút Nhập kho/Bổ sung kệ, không bắt nhập lý do. Thay đổi tồn vẫn được ghi lịch sử tự động.
 - Bán hàng là chức năng độc lập (`page/banhang.html`), có tab riêng trên thanh điều hướng chủ cửa hàng (thay Đã lưu; khách vẫn có Đã lưu). Quét camera liên tục bằng BarcodeDetector nếu hỗ trợ, hoặc tìm/chọn sản phẩm; thêm trùng tăng số bán. Nguồn Kệ/Kho/Kệ và kho giữ riêng từng dòng.
 - Mã quét phải khớp trường mã vạch đã khai báo ở Quản lý sản phẩm. Không bịa mã EAN cho dữ liệu mẫu; cần khai báo mã trên bao bì thật trước khi thử camera. Camera dừng khi thoát màn hoặc xác nhận bán. Quyền camera và BarcodeDetector tùy thiết bị/HTTPS; chưa kiểm chứng quét bao bì thật trên thiết bị người dùng.
-- Nhập kho cộng kho; Bổ sung lên kệ chuyển kho sang kệ; Kiểm kê nhập số thực tế và bắt buộc lý do.
+- Chuyển hàng từ kho ra kệ được ghi bằng cách cập nhật số thực tế ở hai ô tồn trong form sản phẩm và lưu cùng lúc.
 - Lượt bán chứa nhiều sản phẩm, mỗi sản phẩm một dòng: tổng bán, nguồn Kệ/Kho/Kệ và kho. Nguồn kết hợp nhập phần kho, phần kệ tự tính. Mặc định lấy từ kệ.
 - Xác nhận kiểm tra toàn bộ lượt trước khi lưu một snapshot localStorage. Không trừ dở dang nếu một dòng không hợp lệ. Không chấp nhận số âm, số lẻ, ô trống hay số vượt tồn nguồn.
 - Lịch sử lưu số trước/sau, người ghi nhận, thời gian. Hoàn tác chỉ khi sản phẩm chưa có biến động tiếp theo, ngăn ghi đè tồn mới.

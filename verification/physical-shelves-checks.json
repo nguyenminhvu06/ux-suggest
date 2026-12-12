@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Legacy products mapped to shelf IDs and faces",
+    "passed": true
+  },
+  {
+    "name": "Seed layout and product locations valid",
+    "passed": true
+  },
+  {
+    "name": "Dependent position fields exist",
+    "passed": true
+  },
+  {
+    "name": "Direct stock inputs and no stock action buttons",
+    "passed": true
+  },
+  {
+    "name": "Save product face floor and direct quantities",
+    "passed": true
+  },
+  {
+    "name": "Single route goes to correct face",
+    "passed": true
+  },
+  {
+    "name": "Independent shelves on editor",
+    "passed": true
+  },
+  {
+    "name": "Draft edit does not mutate live layout",
+    "passed": true
+  },
+  {
+    "name": "Save moved shelf preserves product link",
+    "passed": true
+  },
+  {
+    "name": "Rotation saved without relinking products",
+    "passed": true
+  },
+  {
+    "name": "Occupied shelf deletion blocked",
+    "passed": true
+  },
+  {
+    "name": "Shopping route splits A and B on same shelf",
+    "passed": true
+  },
+  {
+    "name": "Pick removes only current face products",
+    "passed": true
+  },
+  {
+    "name": "New shelf fields persist",
+    "passed": true
+  },
+  {
+    "name": "Editor content within phone pane",
+    "passed": true
+  },
+  {
+    "name": "Physical map fits 320px",
+    "passed": true
+  },
+  {
+    "name": "Physical map fits 390px",
+    "passed": true
+  },
+  {
+    "name": "Physical map fits 768px",
+    "passed": true
+  }
+]
