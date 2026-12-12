@@ -26,7 +26,7 @@ async function waitForApp(page) {
 await waitForApp('home');
 check('Index redirects to home page',await evaluate('location.pathname==="/page/trangchu.html" && document.querySelector("h1").textContent==="Tìm sản phẩm nhanh"'));
 const previousStore=await evaluate('localStorage.getItem("ux-store-data-v1")');
-await evaluate('products=initialProducts.map(p=>({...p}));saved=new Set(["hao","vina","th","dutch"]);historyItems=[{id:"vina",name:"Sữa Vinamilk",location:"Dãy 3 · Kệ A3"}];saveData()');
+await evaluate('products=Inventory.migrate({products:initialProducts.map(p=>({...p}))}).products;state.rows=3;state.cols=3;mapDraft=null;saved=new Set(["hao","vina","th","dutch"]);historyItems=[{id:"vina",name:"Sữa Vinamilk",location:"Dãy 3 · Kệ A3"}];reports=reports.filter(r=>["r1","r2","r3"].includes(r.id)).map(r=>({...r,done:false}));saveData()');
 await evaluate('(async()=>{applyAccount(await Auth.login({phone:"0300000000",password:"admin123"}));go("reports")})()');
 check('Navigation updates page URL',await evaluate('location.pathname==="/page/phanhoi.html"'));
 await send('Page.navigate',{url:'http://127.0.0.1:8080/page/phanhoi.html'});
@@ -48,7 +48,7 @@ await evaluate('document.querySelector("[name=query]").value="Sữa";document.qu
 check('Search returns three milk products',await evaluate('document.querySelectorAll(".product-row").length===3'));
 await evaluate('document.querySelector("[data-action=product][data-id=vina]").click()');
 check('Product detail',await evaluate('document.querySelector("h2").textContent==="Sữa Vinamilk"'));
-await evaluate('document.querySelector("[data-action=save]").click();document.querySelector("nav [data-page=saved]").click()');
+await evaluate('document.querySelector("[data-action=save]").click();go("saved")');
 check('Unsave updates saved list',await evaluate('document.querySelectorAll(".product-row").length===3'));
 await evaluate('document.querySelector("nav [data-page=home]").click();document.querySelector("[data-action=history-item][data-id=vina]").click();document.querySelector("[data-action=feedback]").click()');
 check('Feedback modal opens',await evaluate('document.querySelector("dialog").open'));
@@ -149,7 +149,7 @@ check('Category row scrolls to last item',await evaluate('(()=>{const row=docume
 await evaluate('document.querySelector(".category[data-value=\\"Sữa\\"]").click()');
 check('Milk category contains only milk products',await evaluate('filteredProducts().length===3 && filteredProducts().every(p=>p.category==="Sữa")'));
 check('Home and filters use the same categories',await evaluate('document.querySelectorAll(".chip").length===productCategories.length+1'));
-await evaluate('setRole("owner");go("edit",{product:"hao"})');
+await evaluate('(async()=>{applyAccount(await Auth.login({phone:"0300000000",password:"admin123"}));go("edit",{product:"hao"})})()');
 check('Product editor offers all categories',await evaluate('document.querySelector("[name=category]").options.length===7'));
 await evaluate('document.querySelector("[name=category]").value="Đồ ăn vặt";document.querySelector("[data-form=product-edit]").requestSubmit();go("search",{query:"",category:"Đồ ăn vặt"})');
 check('Editing category updates filter results',await evaluate('filteredProducts().length===1 && filteredProducts()[0].id==="hao"'));

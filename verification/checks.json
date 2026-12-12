@@ -341,6 +341,10 @@
       "passed": true
     },
     {
+      "name": "Direct page entry: banhang.html",
+      "passed": true
+    },
+    {
       "name": "Component cache contains only HTML fragments",
       "passed": true
     },

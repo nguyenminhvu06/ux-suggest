@@ -8,6 +8,14 @@
     "passed": true
   },
   {
+    "name": "Sales is independent root page",
+    "passed": true
+  },
+  {
+    "name": "Repeated product increments quantity instead of duplicating",
+    "passed": true
+  },
+  {
     "name": "Split source shows computed shelf quantity",
     "passed": true
   },

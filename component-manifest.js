@@ -55,6 +55,7 @@ window.COMPONENT_FILES = [
   "screens/otp",
   "screens/auth",
   "screens/inventory",
+  "screens/sales",
   "shared/inventory-row",
   "shared/inventory-movement",
   "shared/sale-line",

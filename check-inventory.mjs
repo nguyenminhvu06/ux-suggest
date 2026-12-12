@@ -11,7 +11,8 @@ const checks=await run(`(async()=>{
   ok('Owner stock screen',!!document.querySelector('.inventory-row'));
   const p=products.find(p=>p.id==='vina');p.shelfQty=12;p.warehouseQty=24;saveData();
   const initial=inventoryData();const wrong=[{id:'vina',total:2,source:'both',warehouse:1},{id:'th',total:999999,source:'shelf'}];let rejected=false;try{Inventory.apply(initial,wrong,'sale',actor)}catch{rejected=true}ok('Multi-product failure is atomic',rejected&&p.shelfQty===12&&p.warehouseQty===24);
-  document.querySelector('[data-action=inventory-tab][data-value=sale]').click();document.querySelector('[name=product]').value='vina';document.querySelector('[data-action=add-sale]').click();
+  document.querySelector('nav [data-page=sales]').click();ok('Sales is independent root page',state.page==='sales'&&!document.querySelector('.inventory-tabs')&&!document.querySelector('.page-header [data-action=back]'));document.querySelector('[name=product]').value='vina';document.querySelector('[data-action=add-sale]').click();
+  addSaleProduct('vina');ok('Repeated product increments quantity instead of duplicating',saleLines.length===1&&Number(saleLines[0].total)===2);
   const el=document.querySelector('.sale-line');el.querySelector('[name=total]').value=2;el.querySelector('[name=source]').value='both';el.querySelector('[name=warehouse]').value=1;el.querySelector('[name=source]').dispatchEvent(new Event('change',{bubbles:true}));
   ok('Split source shows computed shelf quantity',!el.querySelector('.sale-split').hidden&&el.querySelector('.sale-shelf-count').textContent==='1');
   document.querySelector('[data-form=sale]').requestSubmit();ok('Split sale subtracts each source',products.find(p=>p.id==='vina').shelfQty===11&&products.find(p=>p.id==='vina').warehouseQty===23);
