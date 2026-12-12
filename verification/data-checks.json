@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Seeds 21 products",
+    "passed": true
+  },
+  {
+    "name": "All seven categories have products",
+    "passed": true
+  },
+  {
+    "name": "All shelves contain products",
+    "passed": true
+  },
+  {
+    "name": "Initial history and saved are empty",
+    "passed": true
+  },
+  {
+    "name": "Default owner restored",
+    "passed": true
+  },
+  {
+    "name": "Unrelated local data retained",
+    "passed": true
+  },
+  {
+    "name": "History deduplicated and ordered",
+    "passed": true
+  },
+  {
+    "name": "Products persist",
+    "passed": true
+  },
+  {
+    "name": "History persists",
+    "passed": true
+  },
+  {
+    "name": "Saved products and map persist",
+    "passed": true
+  },
+  {
+    "name": "Clear history persists",
+    "passed": true
+  },
+  {
+    "name": "Reset available without login",
+    "passed": true
+  },
+  {
+    "name": "Reset requires confirmation",
+    "passed": true
+  },
+  {
+    "name": "Cancel leaves data unchanged",
+    "passed": true
+  }
+]

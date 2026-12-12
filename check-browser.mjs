@@ -25,6 +25,8 @@ async function waitForApp(page) {
 }
 await waitForApp('home');
 check('Index redirects to home page',await evaluate('location.pathname==="/page/trangchu.html" && document.querySelector("h1").textContent==="Tìm sản phẩm nhanh"'));
+const previousStore=await evaluate('localStorage.getItem("ux-store-data-v1")');
+await evaluate('products=initialProducts.map(p=>({...p}));saved=new Set(["hao","vina","th","dutch"]);historyItems=[{id:"vina",name:"Sữa Vinamilk",location:"Dãy 3 · Kệ A3"}];saveData()');
 await evaluate('(async()=>{applyAccount(await Auth.login({phone:"0300000000",password:"admin123"}));go("reports")})()');
 check('Navigation updates page URL',await evaluate('location.pathname==="/page/phanhoi.html"'));
 await send('Page.navigate',{url:'http://127.0.0.1:8080/page/phanhoi.html'});
@@ -106,7 +108,8 @@ await evaluate('setRole("owner");go("map");document.querySelector("#screen [data
 check('Owner can enter map editor',await evaluate('state.page==="map-edit" && document.querySelectorAll(".stepper").length===2'));
 await evaluate('document.querySelector("[data-action=resize-map][data-key=cols][data-value=\\"1\\"]").click()');
 check('Owner changes shelf layout',await evaluate('document.querySelectorAll(".shelf").length===12'));
-await evaluate('go("map")');
+check('Draft does not change saved layout',await evaluate('state.cols===3 && mapDraft.cols===4'));
+await evaluate('document.querySelector("[data-action=save-map]").click()');
 check('Overview uses updated shelf layout',await evaluate('document.querySelectorAll(".shelf").length===12'));
 for(const [role,mode] of [['guest','overview'],['guest','directions'],['owner','edit']]){
  await evaluate(`setRole(${JSON.stringify(role)});go(${JSON.stringify(mode==='edit'?'map-edit':'map')},{mapMode:${JSON.stringify(mode)},product:'vina'})`);
@@ -156,7 +159,19 @@ await evaluate('go("home");document.querySelector("[data-action=scan]").click()'
 check('Scan fallback has no manual barcode input',await evaluate('document.querySelector("dialog").open && !document.querySelector("dialog input") && !document.querySelector("[data-form=barcode]")'));
 await evaluate('document.querySelector("[data-action=scan-search]").click()');
 check('Scan fallback focuses product-name search',await evaluate('state.page==="search" && !document.querySelector("dialog").open && document.activeElement===document.querySelector(".search-box input")'));
+await evaluate('setRole("owner");go("map-edit")');
+check('Map save disabled before changes',await evaluate('document.querySelector("[data-action=save-map]").disabled'));
+await evaluate('document.querySelector("[data-action=resize-map][data-key=rows][data-value=\\"1\\"]").click();go("home")');
+check('Leaving dirty map requires confirmation',await evaluate('state.page==="map-edit"&&document.querySelector("dialog").open&&!!document.querySelector("[data-action=discard-map]")'));
+await evaluate('document.querySelector("[data-action=close-modal]").click()');
+check('Continue editing preserves draft',await evaluate('mapDraft.rows===4&&state.rows===3'));
+await evaluate('document.querySelector("[data-action=cancel-map]").click();document.querySelector("[data-action=discard-map]").click()');
+check('Discard leaves saved layout unchanged',await evaluate('state.page==="map"&&state.rows===3&&mapDraft===null'));
+await evaluate('go("map-edit");document.querySelector("[data-action=resize-map][data-key=cols][data-value=\\"-1\\"]").click();document.querySelector("[data-action=resize-map][data-key=cols][data-value=\\"-1\\"]").click();document.querySelector("[data-action=save-map]").click()');
+check('Cannot delete occupied shelf',await evaluate('state.page==="map-edit"&&state.cols===4&&document.querySelector("#map-error").textContent.includes("A3")'));
+await evaluate('document.querySelector("[data-action=cancel-map]").click();document.querySelector("[data-action=discard-map]").click()');
 console.log(JSON.stringify({checks,errors},null,2));
 fs.writeFileSync(new URL('./verification/checks.json',import.meta.url),JSON.stringify({checks,errors},null,2));
+await evaluate(`localStorage.setItem('ux-store-data-v1',${JSON.stringify(previousStore)});loadData();go('home')`);
 ws.close();
 if(errors.length)process.exitCode=1;

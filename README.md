@@ -65,7 +65,7 @@ Các props chung: `text`, `className`, `attributes`, `variant`, `background`, `c
 
 `productCategories` trong `app.js` là nguồn chung cho Trang chủ, bộ lọc và select danh mục ở form sản phẩm: Thực phẩm (hàng ăn thiết yếu/đồ khô), Sữa, Đồ uống (không gồm sữa), Gia vị, Đồ ăn vặt, Giặt giũ & vệ sinh, Chăm sóc cá nhân. Sữa không nằm đồng thời ở Đồ uống để tránh kết quả chồng lấn. Hàng mới chọn danh mục rõ ràng; danh mục chưa có hàng hiện trạng thái trống thay vì bịa dữ liệu. Cần mở rộng taxonomy theo hàng thực tế khi cửa hàng cung cấp danh sách.
 
-Bộ icon gốc tự tạo ở `assets/category-*.svg`, cùng viewBox 64×64, nét 2px, bảng màu và kích thước hiển thị. `assets/create-category-icons.mjs` tái tạo các SVG này. Grid hiển thị tất cả nhóm, không giấu nhóm cuối trong carousel.
+Bộ icon gốc tự tạo ở `assets/category-*.svg`, cùng viewBox 64×64, nét 2px, bảng màu và kích thước hiển thị. `assets/create-category-icons.mjs` tái tạo các SVG này. Danh mục cuộn ngang một hàng, có thanh chỉ báo mini bên dưới.
 
 ### Tái sử dụng component
 
@@ -115,11 +115,25 @@ Muốn thêm component: tạo file `.html`, thêm tên vào `component-manifest.
 
 Khung app cao đúng `100dvh`, kể cả khi xem trên desktop. Nội dung `#screen` cuộn độc lập, thanh điều hướng giữ ở đáy, không kéo dài toàn trang. Có tính safe-area phía dưới cho thiết bị hỗ trợ.
 
+## Quản lý số lượng
+
+- `inventory.js` chuyển dữ liệu cũ sang `shelfQty`, `warehouseQty`, `updatedAt`, giữ các dữ liệu còn lại. Cờ `stock` là giá trị dẫn xuất, không còn lựa chọn Còn/Hết hàng thủ công.
+- Chủ cửa hàng: Tài khoản → Quản lý số lượng (`page/quanlysoluong.html`). Ba tab: Tồn hàng, Ghi nhận bán, Lịch sử.
+- Nhập kho cộng kho; Bổ sung lên kệ chuyển kho sang kệ; Kiểm kê nhập số thực tế và bắt buộc lý do.
+- Lượt bán chứa nhiều sản phẩm, mỗi sản phẩm một dòng: tổng bán, nguồn Kệ/Kho/Kệ và kho. Nguồn kết hợp nhập phần kho, phần kệ tự tính. Mặc định lấy từ kệ.
+- Xác nhận kiểm tra toàn bộ lượt trước khi lưu một snapshot localStorage. Không trừ dở dang nếu một dòng không hợp lệ. Không chấp nhận số âm, số lẻ, ô trống hay số vượt tồn nguồn.
+- Lịch sử lưu số trước/sau, người ghi nhận, thời gian. Hoàn tác chỉ khi sản phẩm chưa có biến động tiếp theo, ngăn ghi đè tồn mới.
+- Chi tiết khách hiển thị số kệ, kho và thời gian cập nhật. Kệ trống/kho còn hiển thị Còn trong kho, không coi là sẵn trên kệ. Không có tích hợp POS hay camera quét bán hàng; chọn sản phẩm bằng tìm kiếm. Không giữ hàng/trừ tồn khi chỉ xem sản phẩm.
+- Kiểm tra `check-inventory.mjs`: 13 trường hợp luồng browser và nghiệp vụ, kết quả `verification/inventory-checks.json`.
+- Giới hạn localStorage: không khóa giao dịch giữa nhiều tab/thiết bị; muốn vận hành nhiều thu ngân cần backend có giao dịch và kiểm soát đồng thời.
+
 ## Giới hạn
 
-- Không có backend, không kết nối dữ liệu Figma sau khi mở trang. Sản phẩm, bản đồ, phản hồi vẫn nằm trong bộ nhớ và mất khi tải lại; riêng tài khoản/hồ sơ/mật khẩu đã hash được lưu localStorage.
+- Không có backend, không kết nối dữ liệu Figma sau khi mở trang. `data.js` khởi tạo 21 sản phẩm ở đủ 7 danh mục và 9 kệ, có dãy/kệ/tầng; ảnh sản phẩm bổ sung là icon danh mục minh họa, không phải ảnh bao bì thật. Sản phẩm, bản đồ, phản hồi, đã lưu và lịch sử được lưu ở `localStorage['ux-store-data-v1']`. Tài khoản ở `localStorage.accounts`.
+- Lịch sử và đã lưu ban đầu trống; mở sản phẩm ghi lịch sử tối đa 50 mục, không trùng. Trang Lịch sử có Xóa lịch sử. Kho dữ liệu sản phẩm/lịch sử hiện dùng chung trên trình duyệt, không đồng bộ thiết bị hay tách theo tài khoản.
+- Tài khoản → Đặt lại dữ liệu dùng được khi chưa đăng nhập; có xác nhận, chỉ xóa các key của app, đăng xuất, rồi khởi tạo lại sản phẩm và tài khoản chủ mặc định. Không gọi localStorage.clear(). Kiểm tra: `check-data.mjs`, 14 trường hợp đạt, kết quả `verification/data-checks.json`.
 - Xác thực chỉ ở phía trình duyệt; người có quyền DevTools có thể sửa dữ liệu và role. Không dùng cho production hay dùng mật khẩu thật. Tài khoản chủ và OTP mặc định được công khai cho bản demo.
-- Quét mã chưa dùng camera: nhập `893` để mở sản phẩm mẫu.
+- Quét mã chưa dùng camera: trạng thái không mở được camera cho phép quay về tìm bằng tên, không còn nhập mã mẫu.
 - Giọng nói dùng Web Speech API nếu trình duyệt hỗ trợ và người dùng cấp quyền micro; dịch vụ xử lý giọng nói do trình duyệt quyết định.
 - Bản đồ là minh họa theo thiết kế, không tính đường đi thực tế; các bước và khoảng cách không dùng để dẫn đường ngoài đời.
 - Không có dữ liệu quản lý khách hàng. Nút tương ứng giải thích trạng thái này thay vì hiển thị dữ liệu giả như dữ liệu thật.

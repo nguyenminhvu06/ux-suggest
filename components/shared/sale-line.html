@@ -1,0 +1,8 @@
+<fieldset class="panel sale-line" data-id="{{id}}">
+  <legend>{{name}}</legend>
+  <p class="subtitle">Kệ: {{shelf}} · Kho: {{warehouse}} {{unit}}</p>
+  {{{totalField}}}
+  <label class="field"><span>Nơi lấy hàng</span><select name="source" aria-label="Nơi lấy hàng"><option value="shelf">Kệ</option><option value="warehouse">Kho</option><option value="both">Kệ và kho</option></select></label>
+  <div class="sale-split" hidden>{{{warehouseField}}}<p>Lấy từ kệ: <strong class="sale-shelf-count">0</strong> {{unit}}</p></div>
+  <button class="text-link" type="button" data-action="remove-sale" data-id="{{id}}">Bỏ sản phẩm</button>
+</fieldset>
