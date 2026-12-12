@@ -120,6 +120,11 @@ for(const [width,height] of [[320,568],[390,844],[768,650]]){
 }
 await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 await evaluate('Auth.logout();applyAccount(null);go("map")');
+check('All visible controls use shared primitives',await evaluate('Array.from(document.querySelectorAll("#app button,#app a,#app input,#app textarea,#app select")).every(e=>e.dataset.ui)'));
+check('Navigation uses real links with page URLs',await evaluate('Array.from(document.querySelectorAll("nav [data-action=go]")).every(e=>e.tagName==="A"&&e.href.includes("/page/"))'));
+check('Primitive text escapes content',await evaluate('UI.render("text",{text:"<script>bad</script>",tag:"p"}).includes("&lt;script&gt;")'));
+check('Primitive color props and variants',await evaluate('(()=>{const e=UI.create("button",{text:"Lưu",variant:"primary",background:"#123456",color:"white"});return e.dataset.variant==="primary"&&e.style.getPropertyValue("--control-bg")==="#123456"&&e.textContent==="Lưu"})()'));
+check('SVG paths preserved',await evaluate('document.querySelector("nav svg path")!==null'));
 console.log(JSON.stringify({checks,errors},null,2));
 fs.writeFileSync(new URL('./verification/checks.json',import.meta.url),JSON.stringify({checks,errors},null,2));
 ws.close();

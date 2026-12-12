@@ -10,6 +10,8 @@ const pageRoutes = {
   'map-edit':'suabando', customers:'quanlykhachhang'
 };
 
+window.pageRoutesForUI = pageRoutes;
+
 // Local, browser-only prototype. No account credentials or payments are sent.
 const $ = (selector, root = document) => root.querySelector(selector);
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -228,6 +230,10 @@ document.addEventListener('close', event => {
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-action]');if(!button)return;
   const {action,id,value,page}=button.dataset;
+  if (button.tagName === 'A') {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+  }
   if(action==='go'){go(page);return;}
   if(action==='directions'){
     if (!products.some(p=>p.id===id)) { toast('Sản phẩm không còn trong danh sách.'); return; }

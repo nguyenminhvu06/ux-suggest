@@ -40,6 +40,27 @@ Có 21 trang trong `page/`. Điều hướng nội bộ dùng History API để 
 - `styles.css`: bố cục, màu và responsive.
 - `app.js`: dữ liệu demo, xử lý sự kiện và truyền dữ liệu vào component, không chứa markup HTML.
 
+### Primitive UI dùng chung
+
+- `components/controls/`: `button`, `icon-button`, `link`, `input`, `textarea`, `select`, `option`.
+- `components/typography/text.html`: primitive text có tag ngữ nghĩa và variant `heading`, `body`, `description`, `caption`, `label`, `helper`, `error`.
+- `ui.js`: API `UI.create(type, props)` trả DOM node; `UI.render(type, props)` trả HTML. `text` được gán qua textContent để escape an toàn.
+- `Components.render()` ghép các composed component rồi chuẩn hóa mọi control/text qua các primitive chung; không cần đổi đồng loạt markup của từng card để cập nhật primitive. `data-ui` đánh dấu thành phần đã chuẩn hóa, tránh xử lý lặp.
+- Nút `data-action="go"` được đổi thành `<a href="...">` có URL thật. Click bình thường giữ flow trong app; Ctrl/Cmd-click giữ hành vi mở tab của trình duyệt.
+- Màu dùng token `primary`, `surface`, `ink`, `muted`, `soft`, `danger`, `white` hoặc mã hex. Không nhận CSS tùy ý. Giao diện hiện tại giữ class ngữ cảnh để bảo toàn bố cục; primitive mới có thể dùng variant mặc định.
+
+```js
+UI.render('button', {
+  text: 'Lưu thay đổi', variant: 'primary',
+  background: 'primary', color: 'white', borderColor: 'primary',
+  attributes: {type: 'submit', 'aria-label': 'Lưu thay đổi'}
+});
+UI.render('text', {tag: 'p', text: 'Thông tin bổ sung', variant: 'description'});
+UI.render('input', {attributes: {name: 'phone', type: 'tel', required: true}});
+```
+
+Các props chung: `text`, `className`, `attributes`, `variant`, `background`, `color`, `borderColor`; `tag` chỉ dùng cho text và được kiểm tra theo danh sách cho phép. File HTML chỉ giữ markup, token/style ở CSS, logic ở JS.
+
 ### Tái sử dụng component
 
 Mỗi file trong `components/` chỉ chứa HTML fragment, không có `<html>`, `<head>`, JavaScript hay CSS riêng. Ví dụ `components/shared/search-box.html` được sử dụng ở nhiều màn hình.

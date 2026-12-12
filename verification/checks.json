@@ -435,6 +435,26 @@
     {
       "name": "100dvh shell and bottom nav: manage 768x650",
       "passed": true
+    },
+    {
+      "name": "All visible controls use shared primitives",
+      "passed": true
+    },
+    {
+      "name": "Navigation uses real links with page URLs",
+      "passed": true
+    },
+    {
+      "name": "Primitive text escapes content",
+      "passed": true
+    },
+    {
+      "name": "Primitive color props and variants",
+      "passed": true
+    },
+    {
+      "name": "SVG paths preserved",
+      "passed": true
     }
   ],
   "errors": []
