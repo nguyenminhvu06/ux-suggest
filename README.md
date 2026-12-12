@@ -18,7 +18,9 @@ Các trang có URL HTML riêng (có thể mở trực tiếp hoặc tải lại)
 - `page/phanhoi.html` — Phản hồi khách hàng
 - `page/quanlysanpham.html` — Quản lý sản phẩm
 - `page/chitietsanpham.html?product=vina` — Chi tiết sản phẩm
-- `page/bando.html?product=vina` — Bản đồ
+- `page/bando.html` — Bản đồ tổng quan
+- `page/bando.html?mode=directions&product=vina` — Chỉ đường tới sản phẩm
+- `page/suabando.html` — Chỉnh sửa bản đồ, chỉ dành cho vai trò chủ cửa hàng
 - `page/daluu.html` — Đã lưu
 - `page/taikhoan.html` — Tài khoản
 - `page/dangnhap.html` — Đăng nhập demo
@@ -68,10 +70,28 @@ Muốn thêm component: tạo file `.html`, thêm tên vào `component-manifest.
 - Tài khoản khách/cửa hàng, bật tắt thông báo giao diện, chỉnh sửa hồ sơ.
 - Các màn hình đăng nhập, đăng ký, khôi phục mật khẩu, OTP và đổi mật khẩu dạng demo.
 
+## Bản đồ và vai trò
+
+- Khởi đầu là khách chưa đăng nhập. Khách và khách đã đăng nhập chỉ xem bản đồ, không được vào màn chỉnh sửa hoặc dùng thao tác thay đổi số hàng/cột.
+- Tab **Bản đồ** luôn mở tổng quan, không tự chọn sản phẩm hay hiển thị lộ trình. Chạm kệ để xem sản phẩm tại kệ.
+- Nút **Chỉ đường đến sản phẩm** trên chi tiết mở chế độ chỉ đường với sản phẩm đích và URL riêng. Đổi sản phẩm sẽ đổi đường và kệ đích; nút Dừng chỉ đường trở về tổng quan.
+- Chủ cửa hàng có nút Chỉnh sửa bản đồ; thay đổi hàng/cột được dùng chung trong tổng quan và chỉ đường của tab hiện tại.
+- Để thử chủ cửa hàng: đăng nhập **0300000000 / admin123**. Không có lựa chọn role khi đăng nhập. Tài khoản mới luôn là `customer`.
+- `auth.js` tự khởi tạo chủ cửa hàng một lần trong mảng `localStorage.accounts`, không ghi đè mật khẩu sau khi đổi. Nhiều tài khoản khách có số điện thoại riêng; chặn đăng ký trùng số.
+- Mật khẩu lưu dạng hash PBKDF2-SHA256 với salt riêng. Phiên đăng nhập giữ ID tài khoản trong sessionStorage, tải lại trang khôi phục đúng hồ sơ/role.
+- Quên mật khẩu yêu cầu số đã đăng ký → OTP cố định **111111** → mật khẩu mới. Mật khẩu mới chỉ cập nhật tài khoản vừa xác minh. OTP này chỉ dành cho demo, không gửi SMS.
+- Dữ liệu tài khoản chỉ tồn tại trên cùng trình duyệt/origin; đổi localhost sang domain khác sẽ có kho tài khoản khác. Xóa localStorage sẽ xóa các tài khoản local.
+- Đây là phân quyền giao diện cho prototype, **không phải cơ chế bảo mật backend**. Khi có backend phải xác thực quyền phía server.
+- Giả định vị trí khách đã xác định chính xác để thiết kế flow. Bản HTML vẫn dùng tọa độ mô phỏng, chưa tích hợp cảm biến định vị thật.
+
+## Khung điện thoại
+
+Khung app cao đúng `100dvh`, kể cả khi xem trên desktop. Nội dung `#screen` cuộn độc lập, thanh điều hướng giữ ở đáy, không kéo dài toàn trang. Có tính safe-area phía dưới cho thiết bị hỗ trợ.
+
 ## Giới hạn
 
-- Không có backend, không kết nối dữ liệu Figma sau khi mở trang. Các thay đổi chỉ nằm trong bộ nhớ của tab và mất khi tải lại.
-- Đăng nhập/đăng ký không xác thực tài khoản; không nhập mật khẩu thật. OTP demo: `123456`. Không gửi SMS.
+- Không có backend, không kết nối dữ liệu Figma sau khi mở trang. Sản phẩm, bản đồ, phản hồi vẫn nằm trong bộ nhớ và mất khi tải lại; riêng tài khoản/hồ sơ/mật khẩu đã hash được lưu localStorage.
+- Xác thực chỉ ở phía trình duyệt; người có quyền DevTools có thể sửa dữ liệu và role. Không dùng cho production hay dùng mật khẩu thật. Tài khoản chủ và OTP mặc định được công khai cho bản demo.
 - Quét mã chưa dùng camera: nhập `893` để mở sản phẩm mẫu.
 - Giọng nói dùng Web Speech API nếu trình duyệt hỗ trợ và người dùng cấp quyền micro; dịch vụ xử lý giọng nói do trình duyệt quyết định.
 - Bản đồ là minh họa theo thiết kế, không tính đường đi thực tế; các bước và khoảng cách không dùng để dẫn đường ngoài đời.
@@ -80,5 +100,7 @@ Muốn thêm component: tạo file `.html`, thêm tên vào `component-manifest.
 
 ## Kiểm tra
 
-Sau khi tách component, đã chạy lại Chrome headless: **85 kiểm tra đạt**, gồm 13 kiểm tra tương tác cũ, 48 kiểm tra hiển thị (16 màn hình × 320/390/768 px), kiểm tra chuyển hướng và URL, mở trực tiếp 21 trang HTML, kiểm tra cấu trúc nạp script. Không ghi nhận lỗi JavaScript trong lần chạy. Kiểm tra filesystem cũng xác nhận `components/` chỉ chứa HTML fragment, không chứa script hay document skeleton. Chi tiết: `verification/checks.json`.
+Sau khi tách component, đã chạy lại Chrome headless: **109 kiểm tra đạt**, gồm 13 kiểm tra tương tác cũ, 48 kiểm tra hiển thị (16 màn hình × 320/390/768 px), kiểm tra chuyển hướng và URL, mở trực tiếp 21 trang HTML, kiểm tra cấu trúc nạp script. Không ghi nhận lỗi JavaScript trong lần chạy. Kiểm tra filesystem cũng xác nhận `components/` chỉ chứa HTML fragment, không chứa script hay document skeleton. Chi tiết: `verification/checks.json`.
+Kiểm tra tài khoản: `check-auth.mjs` chạy 22 trường hợp đăng ký, đăng nhập, khôi phục OTP, đổi mật khẩu và tách biệt tài khoản; kết quả ở `verification/auth-checks.json`. Script dùng kho local tạm và khôi phục tài khoản ban đầu khi kết thúc.
+
 # ux-suggest

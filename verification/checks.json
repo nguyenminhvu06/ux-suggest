@@ -339,6 +339,102 @@
     {
       "name": "Component cache contains only HTML fragments",
       "passed": true
+    },
+    {
+      "name": "Guest sees overview without route, target or editor",
+      "passed": true
+    },
+    {
+      "name": "Guest cannot open map editor through navigation",
+      "passed": true
+    },
+    {
+      "name": "Guest direct editor URL redirects to overview",
+      "passed": true
+    },
+    {
+      "name": "Product action starts directions to selected shelf",
+      "passed": true
+    },
+    {
+      "name": "Changing product updates route and destination",
+      "passed": true
+    },
+    {
+      "name": "Direction step resets on new destination",
+      "passed": true
+    },
+    {
+      "name": "Map tab always returns to overview",
+      "passed": true
+    },
+    {
+      "name": "Signed-in customer has no map edit access",
+      "passed": true
+    },
+    {
+      "name": "Signed-in customer editor guard",
+      "passed": true
+    },
+    {
+      "name": "Owner can enter map editor",
+      "passed": true
+    },
+    {
+      "name": "Owner changes shelf layout",
+      "passed": true
+    },
+    {
+      "name": "Overview uses updated shelf layout",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: home 320x568",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: map 320x568",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: edit 320x568",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: manage 320x568",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: home 390x844",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: map 390x844",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: edit 390x844",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: manage 390x844",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: home 768x650",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: map 768x650",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: edit 768x650",
+      "passed": true
+    },
+    {
+      "name": "100dvh shell and bottom nav: manage 768x650",
+      "passed": true
     }
   ],
   "errors": []

@@ -23,7 +23,7 @@ async function waitForApp(page) {
 }
 await waitForApp('home');
 check('Index redirects to home page',await evaluate('location.pathname==="/page/trangchu.html" && document.querySelector("h1").textContent==="Tìm sản phẩm nhanh"'));
-await evaluate('setRole("owner");go("reports")');
+await evaluate('(async()=>{applyAccount(await Auth.login({phone:"0300000000",password:"admin123"}));go("reports")})()');
 check('Navigation updates page URL',await evaluate('location.pathname==="/page/phanhoi.html"'));
 await send('Page.navigate',{url:'http://127.0.0.1:8080/page/phanhoi.html'});
 await waitForApp('reports');
@@ -79,7 +79,7 @@ for (const [page, filename] of Object.entries(routes)) {
   check(`Direct page entry: ${filename}.html`, ready);
 }
 check('Component cache contains only HTML fragments', await evaluate('Array.from(document.scripts).every(s=>!s.closest("#app"))'));
-await evaluate('setRole("guest");go("map")');
+await evaluate('Auth.logout();applyAccount(null);go("map")');
 check('Guest sees overview without route, target or editor', await evaluate('document.querySelector("[data-map-mode=overview]") && !document.querySelector(".route-svg") && !document.querySelector(".shelf.active") && !document.querySelector("#screen [data-page=map-edit]")'));
 await evaluate('go("map-edit")');
 check('Guest cannot open map editor through navigation', await evaluate('state.page==="map" && !document.querySelector(".stepper")'));
@@ -119,7 +119,7 @@ for(const [width,height] of [[320,568],[390,844],[768,650]]){
  }
 }
 await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-await evaluate('setRole("guest");go("map")');
+await evaluate('Auth.logout();applyAccount(null);go("map")');
 console.log(JSON.stringify({checks,errors},null,2));
 fs.writeFileSync(new URL('./verification/checks.json',import.meta.url),JSON.stringify({checks,errors},null,2));
 ws.close();

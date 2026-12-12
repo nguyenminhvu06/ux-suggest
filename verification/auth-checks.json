@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Default owner initialized once",
+    "passed": true
+  },
+  {
+    "name": "Reinitialization does not duplicate owner",
+    "passed": true
+  },
+  {
+    "name": "Incorrect password rejected",
+    "passed": true
+  },
+  {
+    "name": "Owner login",
+    "passed": true
+  },
+  {
+    "name": "Registration creates customer",
+    "passed": true
+  },
+  {
+    "name": "Duplicate phone rejected",
+    "passed": true
+  },
+  {
+    "name": "Multiple accounts",
+    "passed": true
+  },
+  {
+    "name": "Login switches correct profile",
+    "passed": true
+  },
+  {
+    "name": "Session restores correct customer",
+    "passed": true
+  },
+  {
+    "name": "Customer cannot edit map",
+    "passed": true
+  },
+  {
+    "name": "Unknown recovery phone rejected",
+    "passed": true
+  },
+  {
+    "name": "Reset requires OTP",
+    "passed": true
+  },
+  {
+    "name": "Known phone enters OTP",
+    "passed": true
+  },
+  {
+    "name": "Old OTP rejected",
+    "passed": true
+  },
+  {
+    "name": "111111 OTP accepted",
+    "passed": true
+  },
+  {
+    "name": "Mismatched confirmation rejected",
+    "passed": true
+  },
+  {
+    "name": "Reset completed",
+    "passed": true
+  },
+  {
+    "name": "Old password no longer works",
+    "passed": true
+  },
+  {
+    "name": "New password works",
+    "passed": true
+  },
+  {
+    "name": "Other account unaffected",
+    "passed": true
+  },
+  {
+    "name": "No plaintext passwords stored",
+    "passed": true
+  },
+  {
+    "name": "Login has no role picker",
+    "passed": true
+  }
+]
