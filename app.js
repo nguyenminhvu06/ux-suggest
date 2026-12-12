@@ -15,7 +15,7 @@ window.pageRoutesForUI = pageRoutes;
 // Local, browser-only prototype. No account credentials or payments are sent.
 const $ = (selector, root = document) => root.querySelector(selector);
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const iconNames = new Set(['back','chevron','home','map','bookmark','user','search','clock','mic','scan','pin','edit','bell','cart','feedback','close','plus','check','upload']);
+const iconNames = new Set(['back','chevron','home','map','bookmark','user','search','clock','mic','scan','pin','edit','bell','cart','cart-add','feedback','close','plus','check','upload']);
 const icon = (name, extra = '') => component('shared/icon', {
   className: extra,
   paths: component(`icons/${iconNames.has(name) ? name : 'bookmark'}`)
@@ -147,7 +147,7 @@ function filters() {return component("shared/filters", { chips: ['Tất cả',..
 function empty(title,description,button='') {return component("shared/empty-state", { icon: icon('search'), title: title, description: description, action: button });}
 function historyRow(item) {const live=products.find(p=>p.id===item.id);if(live)item={...item,name:live.name,location:position(live)};return component("shared/history-row", { productId: item.id||'', searchTerm: escapeHTML(item.name), clockIcon: icon('clock'), name: escapeHTML(item.name), location: escapeHTML(item.location), chevronIcon: icon('chevron','chevron') });}
 function productRow(p,mode='search') {
-  const actions = mode==='manage' ? component("shared/product-actions", { productId: p.id, deleteLabel: escapeHTML(p.name), closeIcon: icon('close'), editProductId: p.id, editLabel: escapeHTML(p.name), editIcon: icon('edit') }) : mode==='saved' ? component("shared/remove-saved-button", { productId: p.id, name: escapeHTML(p.name), closeIcon: icon('close') }) : component('shared/shopping-quick-add',{id:p.id,name:p.name,icon:icon('cart'),added:shopping.some(i=>i.id===p.id),mark:shopping.some(i=>i.id===p.id)?'✓':'+'});
+  const actions = mode==='manage' ? component("shared/product-actions", { productId: p.id, deleteLabel: escapeHTML(p.name), closeIcon: icon('close'), editProductId: p.id, editLabel: escapeHTML(p.name), editIcon: icon('edit') }) : mode==='saved' ? component("shared/remove-saved-button", { productId: p.id, name: escapeHTML(p.name), closeIcon: icon('close') }) : component('shared/shopping-quick-add',{id:p.id,name:p.name,icon:icon('cart-add')});
   return component("shared/product-card", { productId: p.id, buttonLabel: escapeHTML(p.name), image: p.image, imageAlt: escapeHTML(p.name), name: escapeHTML(p.name), details: mode==='search'?component("shared/product-location-stock", { location: position(p), stockClass: p.stock?'':'out', stockLabel: Inventory.label(p) }):component("shared/product-price-location", { price: price(p), stockClass: p.stock?'stock':'out', stockLabel: Inventory.label(p), location: position(p) }), actions: actions });
 }
 function renderHome() {
@@ -486,7 +486,6 @@ document.addEventListener('click',event=>{
     invalidateShoppingRoute();saveData();
     const count=$('.shopping-count');if(count)count.textContent=shopping.length;
     const entry=$('.shopping-entry');if(entry)entry.setAttribute('aria-label',`Danh sách mua sắm, ${shopping.length} món`);
-    const quick=button.closest('.shopping-quick-add');if(quick){quick.setAttribute('aria-pressed','true');quick.querySelector('.quick-add-mark').textContent='✓';}
     toast(item?'Sản phẩm đã có trong danh sách':'Đã thêm vào danh sách mua sắm');
     return;
   }

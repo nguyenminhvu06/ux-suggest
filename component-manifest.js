@@ -96,6 +96,7 @@ window.COMPONENT_FILES = [
   "icons/edit",
   "icons/bell",
   "icons/cart",
+  "icons/cart-add",
   "icons/feedback",
   "icons/close",
   "icons/plus",
