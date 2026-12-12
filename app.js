@@ -46,13 +46,13 @@ let dataReady = false;
 let movements=[];
 let shelves=[];
 let selectedShelfId=null;
-let shelfEditMode='move';
 function updateShelfEditMode(){
   for(const element of document.querySelectorAll('[data-map-mode=edit] .physical-shelf')){
-    const resizing=element.dataset.id===selectedShelfId&&shelfEditMode==='resize';
-    element.classList.toggle('resize-mode',resizing);
-    element.setAttribute('title',resizing?'Đổi kích thước · kéo một trong 4 góc. Nhấp đúp để di chuyển.':'Di chuyển · nhấp đúp để đổi kích thước.');
+    const selected=element.dataset.id===selectedShelfId;
+    element.classList.toggle('resize-mode',selected);
+    element.setAttribute('title','Kéo thân để di chuyển, kéo góc để đổi kích thước.');
   }
+  for(const button of document.querySelectorAll('.shelf-rotate-control'))button.classList.toggle('active',button.dataset.id===selectedShelfId);
 }
 let shopping=[];
 let shoppingRoute=null;
@@ -372,8 +372,8 @@ function renderMap() {
   if (edit) {
     const selected=layout.find(s=>s.id===selectedShelfId)||layout[0];selectedShelfId=selected?.id;
     details=component('shared/shelf-editor',{
-      fields:selected?field('code','Mã kệ',selected.code)+field('leftCell','Cột bắt đầu (ô)',Shelves.rect(selected).left/Shelves.GRID,{type:'number',extra:'min="1" max="48" step="1"'})+field('topCell','Hàng bắt đầu (ô)',Shelves.rect(selected).top/Shelves.GRID,{type:'number',extra:'min="1" max="44" step="1"'})+field('widthCells','Chiều sâu (ô)',selected.width/Shelves.GRID,{type:'number',extra:'min="1" max="30" step="1"'})+field('heightCells','Chiều dài (ô)',selected.height/Shelves.GRID,{type:'number',extra:'min="1" max="30" step="1"'})+selectField('rotation','Hướng đặt',selected.rotation,[{value:0,label:'Dọc'},{value:90,label:'Ngang'}])+selectField('faceCount','Số mặt',selected.faceCount,[{value:1,label:'Một mặt (A)'},{value:2,label:'Hai mặt (A/B)'}])+field('floorsA','Số tầng mặt A',selected.floorsA,{type:'number',extra:'min="1" max="10" step="1"'})+(selected.faceCount===2?field('floorsB','Số tầng mặt B',selected.floorsB,{type:'number',extra:'min="1" max="10" step="1"'}):''):'',
-      addButton:inventoryButton('Thêm kệ','add-shelf',''),rotateButton:selected?inventoryButton('Xoay 90°','rotate-shelf',selected.id):'',deleteButton:selected?inventoryButton('Xóa kệ','delete-shelf',selected.id):'',
+      fields:selected?selectField('faceCount','Mặt kệ '+selected.code,selected.faceCount,[{value:1,label:'A'},{value:2,label:'A | B'}])+field('floorCount','Số tầng',selected.floorsA,{type:'number',extra:'min="1" max="10" step="1"'}):'',
+      addButton:inventoryButton('Thêm kệ','add-shelf',''),deleteButton:selected?inventoryButton('Xóa kệ','delete-shelf',selected.id):'',
       saveButton:UI.render('button',{text:'Lưu thay đổi',className:'primary',attributes:{'data-action':'save-map',disabled:!mapDirty()}}),cancelButton:UI.render('button',{text:'Hủy',className:'secondary',attributes:{'data-action':'cancel-map'}})
     });
   } else if (canRoute) {
@@ -599,7 +599,7 @@ document.addEventListener('click',event=>{
     let n=1;while(mapDraft.shelves.some(s=>s.code==='K'+n))n++;
     const s=Shelves.create(mapDraft.shelves,'K'+n);
     if(!s){toast('Không còn vùng trống phù hợp để thêm kệ. Hãy sắp xếp lại bản đồ.');return;}
-    mapDraft.shelves.push(s);selectedShelfId=s.id;shelfEditMode='move';render();return;
+    mapDraft.shelves.push(s);selectedShelfId=s.id;render();return;
   }
   if(action==='rotate-shelf'&&state.role==='owner'&&mapDraft){
     const s=mapDraft.shelves.find(s=>s.id===id);if(!s)return;
@@ -719,15 +719,10 @@ document.addEventListener('change',event=>{
   if(event.target.closest('[data-form=shelf-properties]')&&mapDraft){
     const s=mapDraft.shelves.find(s=>s.id===selectedShelfId);if(!s)return;
     const key=event.target.name,value=event.target.value;
-    if(key==='code')s.code=value.trim();
-    else if(['leftCell','topCell','widthCells','heightCells'].includes(key)){
-      const n=Number(value);if(!Number.isInteger(n)||n<1){toast('Nhập số nguyên ô lưới, tối thiểu 1.');render();return;}
-      const r=Shelves.rect(s);let left=r.left,top=r.top;
-      if(key==='leftCell')left=n*Shelves.GRID;if(key==='topCell')top=n*Shelves.GRID;
-      if(key==='widthCells')s.width=Math.min(s.height,Math.min(30,n)*Shelves.GRID);
-      if(key==='heightCells')s.height=Math.max(s.width,Math.min(30,n)*Shelves.GRID);
-      const next=Shelves.rect(s);s.x=left+(next.right-next.left)/2;s.y=top+(next.bottom-next.top)/2;Shelves.normalize(s);
-    }else{s[key]=Number(value);if(key==='rotation')Shelves.normalize(s);}
+    const n=Number(value);
+    if(key==='faceCount'&&[1,2].includes(n))s.faceCount=n;
+    else if(key==='floorCount'&&Number.isInteger(n)&&n>=1&&n<=10){s.floorsA=n;s.floorsB=n;}
+    else{toast('Chọn mặt hợp lệ và số tầng từ 1 đến 10.');render();return;}
     render();return;
   }
   if(event.target.closest('[data-form=product-edit]')&&['shelfId','face'].includes(event.target.name)){
@@ -739,15 +734,9 @@ document.addEventListener('change',event=>{
   const reader=new FileReader();reader.onload=()=>{uploadImage=String(reader.result);const image=new Image();image.src=uploadImage;image.alt='Ảnh sản phẩm đã chọn';$('#upload-preview').replaceChildren(image);};reader.readAsDataURL(file);
 });
 let shelfDrag=null;
-document.addEventListener('dblclick',event=>{
-  const element=event.target.closest('.physical-shelf');if(!element||state.page!=='map-edit'||state.role!=='owner')return;
-  event.preventDefault();selectedShelfId=element.dataset.id;shelfEditMode=shelfEditMode==='move'?'resize':'move';updateShelfEditMode();
-  toast(shelfEditMode==='resize'?'Đổi kích thước: kéo một trong 4 điểm tròn ở góc kệ.':'Di chuyển: kéo kệ để thay đổi vị trí.');
-});
 document.addEventListener('pointerdown',event=>{
   const element=event.target.closest('.physical-shelf');if(!element||state.page!=='map-edit'||state.role!=='owner')return;
   const s=mapDraft.shelves.find(s=>s.id===element.dataset.id),bounds=element.closest('.physical-map').getBoundingClientRect();
-  if(selectedShelfId!==s.id)shelfEditMode='move';
   selectedShelfId=s.id;
   for(const node of document.querySelectorAll('.physical-shelf')){
     const selected=node.dataset.id===s.id;node.classList.toggle('active',selected);node.setAttribute('aria-pressed',String(selected));
@@ -756,10 +745,10 @@ document.addEventListener('pointerdown',event=>{
   const preview=document.createElement('template');preview.innerHTML=renderMap();
   const fields=preview.content.querySelector('[data-form=shelf-properties]');
   if(fields)$('[data-form=shelf-properties]').replaceChildren(...fields.childNodes);
-  for(const action of ['delete-shelf','rotate-shelf']){const button=$(`[data-action=${action}]`);if(button)button.dataset.id=s.id;}
+  const deleteButton=$('[data-action=delete-shelf]');if(deleteButton)deleteButton.dataset.id=s.id;
   updateShelfEditMode();element.focus({preventScroll:true});
-  const r=Shelves.rect(s),corner=shelfEditMode==='resize'?event.target.closest('[data-resize-corner]')?.dataset.resizeCorner:null;
-  shelfDrag={id:s.id,startX:event.clientX,startY:event.clientY,x:s.x,y:s.y,width:s.width,height:s.height,left:r.left,top:r.top,right:r.right,bottom:r.bottom,corner,mode:corner?'resize':shelfEditMode==='move'?'move':'none',bounds,element,moved:false};element.setPointerCapture(event.pointerId);
+  const r=Shelves.rect(s),corner=event.target.closest('[data-resize-corner]')?.dataset.resizeCorner;
+  shelfDrag={id:s.id,startX:event.clientX,startY:event.clientY,x:s.x,y:s.y,width:s.width,height:s.height,left:r.left,top:r.top,right:r.right,bottom:r.bottom,corner,mode:corner?'resize':'move',bounds,element,moved:false};element.setPointerCapture(event.pointerId);
 });
 document.addEventListener('pointermove',event=>{
   if(!shelfDrag)return;const d=shelfDrag,s=mapDraft.shelves.find(s=>s.id===d.id);if(!s)return;

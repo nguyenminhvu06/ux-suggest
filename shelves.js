@@ -71,6 +71,11 @@ window.Shelves=(()=>{
       // Preserve the old layout if automatic rounding would create an overlap.
       if(!candidate.some((s,i)=>candidate.slice(i+1).some(other=>overlaps(rect(s),rect(other)))))data.shelves=candidate;
     }
+    for(const shelf of data.shelves){
+      const occupied=data.products.filter(p=>p.shelfId===shelf.id).map(p=>Number(p.floor)||1);
+      const count=Math.min(10,Math.max(1,Number(shelf.floorsA)||1,Number(shelf.floorsB)||1,...occupied));
+      shelf.floorsA=count;shelf.floorsB=count;
+    }
     data.shelfSchema=3;return data;
   }
   function validate(layout,products=[]){
@@ -82,6 +87,7 @@ window.Shelves=(()=>{
       if(s.width>s.height+EPS)errors.push(`Kệ ${s.code}: chiều dài phải lớn hơn hoặc bằng chiều sâu.`);
       const r=rect(s);if(![s.width,s.height,r.left,r.top].every(onGrid))errors.push(`Kệ ${s.code}: vị trí và kích thước phải theo ô lưới.`);
       if(r.left<2-EPS||r.right>98+EPS||r.top<2-EPS||r.bottom>90+EPS)errors.push(`Kệ ${s.code} phải nằm trong cửa hàng và không che lối vào.`);
+      if(s.floorsA!==s.floorsB)errors.push(`Kệ ${s.code}: hai mặt phải dùng cùng số tầng.`);
       if(![1,2].includes(s.faceCount)||![s.floorsA,s.floorsB].every(n=>Number.isInteger(n)&&n>=1&&n<=10))errors.push(`Kệ ${s.code}: chọn 1–2 mặt và 1–10 tầng.`);
     }
     for(let i=0;i<layout.length;i++)for(let j=i+1;j<layout.length;j++){const a=rect(layout[i]),b=rect(layout[j]);if(overlaps(a,b))errors.push(`Kệ ${layout[i].code} chồng lên kệ ${layout[j].code}.`);}
