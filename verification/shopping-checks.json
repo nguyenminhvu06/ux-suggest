@@ -36,11 +36,35 @@
     "passed": true
   },
   {
-    "name": "Add more is secondary and route is primary",
+    "name": "Shopping list only has route as main action",
     "passed": true
   },
   {
-    "name": "Add more opens unfiltered empty search",
+    "name": "Quick add stays in results and avoids duplicate",
+    "passed": true
+  },
+  {
+    "name": "Shopping back button visible from home",
+    "passed": true
+  },
+  {
+    "name": "Shopping back restores home",
+    "passed": true
+  },
+  {
+    "name": "Shopping back button visible from search",
+    "passed": true
+  },
+  {
+    "name": "Shopping back restores search",
+    "passed": true
+  },
+  {
+    "name": "Shopping back button visible from product",
+    "passed": true
+  },
+  {
+    "name": "Shopping back restores product",
     "passed": true
   },
   {
