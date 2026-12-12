@@ -35,7 +35,7 @@ const checks=await run(`(async()=>{
   commitInventory(Inventory.apply(inventoryData(),[{id:'vina',amount:4}],'transfer',actor));ok('Transfer preserves total',products.find(p=>p.id==='vina').shelfQty===16&&products.find(p=>p.id==='vina').warehouseQty===25);
   rejected=false;try{Inventory.apply(inventoryData(),[{id:'vina',shelfQty:0,warehouseQty:2}],'count',actor,'')}catch{rejected=true}ok('Count requires reason',rejected);
   commitInventory(Inventory.apply(inventoryData(),[{id:'vina',shelfQty:0,warehouseQty:2}],'count',actor,'Kiểm kê cuối ngày'));
-  go('product',{product:'vina'});ok('Customer sees warehouse-only state',document.querySelector('.badge').textContent==='Còn trong kho'&&document.querySelector('[data-action=directions]').textContent==='Xem vị trí kệ');
+  go('product',{product:'vina'});ok('Customer sees warehouse-only state',!document.querySelector('.price-stock .badge')&&document.querySelector('.stock-detail').textContent.includes('Trong kho: 2')&&document.querySelector('[data-action=directions]').textContent==='Xem vị trí kệ');
   rejected=false;try{Inventory.apply(inventoryData(),[{id:'vina',amount:1}],'receive',{role:'customer'})}catch{rejected=true}ok('Customer cannot mutate inventory',rejected);
   loadData();ok('Quantities and movements survive reload',products.find(p=>p.id==='vina').warehouseQty===2&&movements.length>0);
   go('inventory');inventoryTab='history';render();ok('History screen renders',!!document.querySelector('.inventory-row'));

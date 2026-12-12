@@ -475,7 +475,7 @@ document.addEventListener('click',event=>{
     invalidateShoppingRoute();saveData();
     const count=$('.shopping-count');if(count)count.textContent=shopping.length;
     toast(item?'Sản phẩm đã có trong danh sách':'Đã thêm vào danh sách mua sắm');
-    const action=UI.create('link',{text:'Xem danh sách',attributes:{href:new URL('page/danhsachmuasam.html',document.baseURI).href,'data-action':'go','data-page':'shopping'}});$('#toast').append(' ',action);return;
+    return;
   }
   if(action==='remove-shopping'){shopping=shopping.filter(i=>i.id!==id);invalidateShoppingRoute();render();return;}
   if(action==='start-shopping-route'){invalidateShoppingRoute();go('shopping-route');return;}
