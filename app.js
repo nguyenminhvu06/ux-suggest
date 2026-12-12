@@ -195,13 +195,13 @@ function renderProfile() {
 function renderAuth() {
   const page=state.page;
   if(page==='reset-success')return component("screens/reset-success", { header: header('Đổi mật khẩu'), checkIcon: icon('check'), loginButton: primary('Đăng nhập','go','data-page="login"') });
-  if(page==='otp')return component("screens/otp", { header: header('Xác thực mã OTP'), phone: escapeHTML(state.resetPhone||'091 ••• ••78'), digits: Array.from({length:6},(_,i)=>component("shared/otp-input", { index: i, labelNumber: i+1 })).join('') });
+  if(page==='otp')return component("screens/otp", { header: header('Xác thực mã OTP'), phone: escapeHTML(state.resetPhone ? state.resetPhone.slice(0,3)+' ••• ••'+state.resetPhone.slice(-2) : ''), digits: Array.from({length:6},(_,i)=>component("shared/otp-input", { index: i, labelNumber: i+1 })).join('') });
   const titles={login:'Đăng nhập',register:'Tạo tài khoản',forgot:'Quên mật khẩu',reset:'Đặt mật khẩu mới'};
   const title=titles[page];
   return component("screens/auth", { header: header(title), intro: page==='login'?'Đăng nhập để có trải nghiệm tốt hơn':page==='register'?'Sử dụng tài khoản để có trải nghiệm tốt hơn':page==='forgot'?'Thực hiện khôi phục tài khoản của bạn':'Tạo mật khẩu mới cho tài khoản của bạn.', formName: page, nameField: page==='register'?field('name','Nhập tên của bạn','',{hiddenLabel:true}):'', phoneField: page!=='reset'?field('phone','Nhập số điện thoại của bạn','',{type:'tel',hiddenLabel:true,extra:'autocomplete="tel" pattern="[0-9 +]{9,15}"'}):'', passwordField: page!=='forgot'?field('password',page==='reset'?'Nhập mật khẩu mới':'Nhập mật khẩu của bạn','',{type:'password',hiddenLabel:true,extra:'minlength="6" autocomplete="new-password"'}):'', confirmationField: page==='reset'?field('confirm','Nhập lại mật khẩu mới','',{type:'password',hiddenLabel:true,extra:'minlength="6" autocomplete="new-password"'}):'', roleSelector: '', submitLabel: page==='forgot'?'Xác minh':page==='reset'?'Đổi mật khẩu':title, links: page==='login'?component("shared/login-links"):component("shared/return-login-link") });
 }
 function render() {
-  const functions={home:renderHome,reports:renderReports,search:renderSearch,product:renderProduct,account:renderAccount,saved:renderSaved,manage:renderManage,edit:renderEdit,add:renderEdit,map:renderMap,'map-edit':renderMap,history:renderHistory,profile:renderProfile,'profile-edit':renderProfile,login:renderAuth,register:renderAuth,forgot:renderAuth,otp:renderAuth,reset:renderAuth,'reset-success':renderAuth,customers:()=>`${header('Quản lý khách hàng')}${empty('Chưa có dữ liệu khách hàng','Bản HTML chưa kết nối cơ sở dữ liệu khách hàng. Bạn có thể sử dụng các chức năng quản lý sản phẩm và phản hồi.')}`};
+  const functions={home:renderHome,reports:renderReports,search:renderSearch,product:renderProduct,account:renderAccount,saved:renderSaved,manage:renderManage,edit:renderEdit,add:renderEdit,map:renderMap,'map-edit':renderMap,history:renderHistory,profile:renderProfile,'profile-edit':renderProfile,login:renderAuth,register:renderAuth,forgot:renderAuth,otp:renderAuth,reset:renderAuth,'reset-success':renderAuth,customers:()=>`${header('Quản lý khách hàng')}${empty('Chưa có khách hàng','Khách hàng sẽ xuất hiện tại đây khi có thông tin được ghi nhận.')}`};
   if (state.page === 'map-edit' && state.role !== 'owner') {
     state.page = 'map';
     state.mapMode = 'overview';
@@ -263,7 +263,7 @@ document.addEventListener('click',event=>{
     if(!['rows','cols'].includes(key))return;
     state[key]=Math.max(2,Math.min(5,state[key]+Number(value)));render();return;
   }
-  if(action==='resend'){toast('Mã demo là 111111. Không có SMS thật được gửi.');return;}
+  if(action==='resend'){toast('Vui lòng nhập mã xác thực để tiếp tục.');return;}
   if(action==='scan'){showModal(component("dialogs/scan", { icon: icon('scan'), barcodeField: field('barcode','Mã sản phẩm','',{extra:'inputmode="numeric"'}) }));return;}
   if(action==='voice'){
     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -312,7 +312,7 @@ document.addEventListener('submit',async event=>{
     } finally {delete form.dataset.busy;if(submit)submit.disabled=false;}
     return;
   }
-  if(type==='barcode'){if(data.barcode==='893'){go('product',{product:'vina'});}else{toast('Không tìm thấy mã. Thử mã demo 893.');}return;}
+  if(type==='barcode'){if(data.barcode==='893'){go('product',{product:'vina'});}else{toast('Không tìm thấy sản phẩm. Kiểm tra mã hoặc tìm bằng tên sản phẩm.');}return;}
 });
 document.addEventListener('input',event=>{
   if(event.target.closest('.otp-fields')){event.target.value=event.target.value.replace(/\D/g,'').slice(0,1);if(event.target.value)event.target.nextElementSibling?.focus();}

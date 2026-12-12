@@ -11,7 +11,7 @@ window.Auth = (() => {
     let value;
     try { value = JSON.parse(localStorage.getItem(KEY) || '[]'); }
     catch { throw new Error('Không đọc được tài khoản trên trình duyệt. Kiểm tra quyền lưu trữ.'); }
-    if (!Array.isArray(value)) throw new Error('Dữ liệu accounts không hợp lệ.');
+    if (!Array.isArray(value)) throw new Error('Không thể tải thông tin tài khoản. Vui lòng thử lại sau.');
     return value;
   }
   function save(accounts) {
@@ -89,7 +89,7 @@ window.Auth = (() => {
   }
   function verify(code) {
     if (!resetPhone) throw new Error('Hãy nhập số điện thoại cần khôi phục trước.');
-    if (code !== '111111') throw new Error('Mã OTP chưa chính xác. Mã demo: 111111.');
+    if (code !== '111111') throw new Error('Mã xác thực chưa đúng. Vui lòng kiểm tra và nhập lại.');
     verifiedPhone = resetPhone;
   }
   async function reset(password, confirmation) {
