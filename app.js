@@ -377,7 +377,7 @@ function renderMap() {
 }
 function renderHistory() {
   const query=normalize(state.historyQuery||'');
-  return component("screens/history", { header: header('Lịch sử tìm kiếm'), searchBox: searchBox(state.historyQuery||'','Tìm kiếm lịch sử','history-search'), clearAction:historyItems.length?UI.render('button',{text:'Xóa tất cả',className:'text-link',attributes:{'data-action':'clear-history'}}):'', rows: historyItems.filter(h=>normalize(h.name).includes(query)).map(historyRow).join('') || empty('Chưa có lịch sử phù hợp','Tìm và mở một sản phẩm để xem lại tại đây.') });
+  return component("screens/history", { header: header('Lịch sử tìm kiếm'), searchBox: searchBox(state.historyQuery||'','Tìm kiếm lịch sử','history-search'), clearAction:historyItems.length?UI.render('button',{text:'Xóa tất cả',className:'secondary danger-button',attributes:{'data-action':'clear-history'}}):'', rows: historyItems.filter(h=>normalize(h.name).includes(query)).map(historyRow).join('') || empty('Chưa có lịch sử phù hợp','Tìm và mở một sản phẩm để xem lại tại đây.') });
 }
 function renderProfile() {
   const edit=state.page==='profile-edit';
