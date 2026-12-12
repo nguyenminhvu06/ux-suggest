@@ -111,6 +111,19 @@ window.Auth = (() => {
     save(accounts);
     resetPhone = verifiedPhone = null;
   }
+  async function changePassword(data) {
+    const active=current();
+    if(!active)throw new Error('Vui lòng đăng nhập để đổi mật khẩu.');
+    const account=read().find(a=>a.id===active.id);
+    if(!account || await hash(data.currentPassword,account.salt)!==account.passwordHash)throw new Error('Mật khẩu hiện tại chưa đúng.');
+    if(data.password!==data.confirm)throw new Error('Hai mật khẩu mới chưa trùng khớp.');
+    if(data.password===data.currentPassword)throw new Error('Mật khẩu mới phải khác mật khẩu hiện tại.');
+    const credentials=await passwordData(data.password);
+    const accounts=read(),index=accounts.findIndex(a=>a.id===active.id);
+    if(current()?.id!==active.id||index<0)throw new Error('Phiên đăng nhập đã thay đổi. Vui lòng thử lại.');
+    if(accounts[index].passwordHash!==account.passwordHash)throw new Error('Mật khẩu vừa thay đổi. Vui lòng thử lại.');
+    accounts[index]={...accounts[index],...credentials};save(accounts);
+  }
   function updateProfile(data) {
     const account = current();
     if (!account) throw new Error('Vui lòng đăng nhập để cập nhật thông tin.');
@@ -124,5 +137,5 @@ window.Auth = (() => {
     save(accounts);
     return publicAccount(accounts[index]);
   }
-  return Object.freeze({init,current,register,login,logout,requestReset,verify,reset,updateProfile});
+  return Object.freeze({init,current,register,login,logout,requestReset,verify,reset,changePassword,updateProfile});
 })();

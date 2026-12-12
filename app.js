@@ -7,7 +7,7 @@ const pageRoutes = {
   edit:'suasanpham', add:'themsanpham', history:'lichsu', profile:'thongtincanhan',
   'profile-edit':'suathongtin', login:'dangnhap', register:'dangky', forgot:'quenmatkhau',
   otp:'otp', reset:'datlaimatkhau', 'reset-success':'doimatkhauthanhcong',
-  'map-edit':'suabando', customers:'quanlykhachhang',inventory:'quanlysoluong',sales:'banhang',scanner:'quetma','sale-edit':'suadongban'
+  'map-edit':'suabando', customers:'quanlykhachhang',inventory:'quanlysoluong',sales:'banhang',scanner:'quetma','sale-edit':'suadongban','change-password':'doimatkhau'
 };
 
 window.pageRoutesForUI = pageRoutes;
@@ -113,6 +113,7 @@ function go(page, changes = {}, back = false) {
   $('#screen').focus({preventScroll:true});
 }
 function back() {
+  if(state.page==='map'&&state.mapMode==='directions'){go('product',{product:state.product,mapMode:'overview',step:0},true);return;}
   if(state.page==='scanner'){go(scanPurpose==='sales'?'sales':'search',{},true);return;}
   if(state.page==='sale-edit'){saleEditDraft=null;go('sales',{},true);return;}
   if(state.page==='map-edit' && mapDirty()){confirmMapExit(back);return;}
@@ -163,7 +164,7 @@ function renderProduct() {
 function menuRow(name,ico,page) {return component("shared/menu-row", { page: page, icon: icon(ico), label: name, chevronIcon: icon('chevron','end') });}
 function renderAccount() {
   const guest=state.role==='guest',owner=state.role==='owner';
-  return component("screens/account", { header: header(owner?'Quản lý':'Tài khoản',true), userIcon: icon('user'), name: guest?'Bạn chưa đăng nhập':escapeHTML(state.profile.name), roleLabel: guest?'Đăng nhập để lưu sản phẩm và quản lý thông tin.':owner?'Chủ cửa hàng':'Khách hàng', editAction: guest?'':component("shared/profile-edit-button", { icon: icon('edit') }), loginActions: guest?component("shared/account-actions", { loginButton: primary('Đăng nhập','go','data-page="login"') }):'', sectionTitle: owner?'Quản lý':'Mua sắm của bạn', menuItems: owner?menuRow('Quản lý khách hàng','cart','customers')+menuRow('Quản lý sản phẩm','bookmark','manage')+menuRow('Phản hồi từ khách hàng','feedback','reports'):menuRow('Sản phẩm đã lưu','bookmark','saved')+menuRow('Lịch sử tìm kiếm','clock','history'), profileItem: guest?'':menuRow('Thông tin cá nhân','user','profile'), resetButton:UI.render('button',{text:'Đặt lại dữ liệu',variant:'secondary',className:'account-reset-button',color:'danger',borderColor:'danger',attributes:{'data-action':'reset-data'}}), notifications: state.notifications, bellIcon: icon('bell'), toggleClass: state.notifications?'on':'', logoutAction: guest?'':component("shared/logout-button") });
+  return component("screens/account", { header: header(owner?'Quản lý':'Tài khoản',true), userIcon: icon('user'), name: guest?'Bạn chưa đăng nhập':escapeHTML(state.profile.name), roleLabel: guest?'Đăng nhập để lưu sản phẩm và quản lý thông tin.':owner?'Chủ cửa hàng':'Khách hàng', editAction: guest?'':component("shared/profile-edit-button", { icon: icon('edit') }), loginActions: guest?component("shared/account-actions", { loginButton: primary('Đăng nhập','go','data-page="login"') }):'', sectionTitle: owner?'Quản lý':'Mua sắm của bạn', menuItems: owner?menuRow('Quản lý khách hàng','cart','customers')+menuRow('Quản lý sản phẩm','bookmark','manage')+menuRow('Phản hồi từ khách hàng','feedback','reports'):menuRow('Sản phẩm đã lưu','bookmark','saved')+menuRow('Lịch sử tìm kiếm','clock','history'), profileItem: guest?'':menuRow('Thông tin cá nhân','user','profile')+menuRow('Đổi mật khẩu','edit','change-password'), resetButton:UI.render('button',{text:'Đặt lại dữ liệu',variant:'secondary',className:'account-reset-button',color:'danger',borderColor:'danger',attributes:{'data-action':'reset-data'}}), notifications: state.notifications, bellIcon: icon('bell'), toggleClass: state.notifications?'on':'', logoutAction: guest?'':component("shared/logout-button") });
 }
 function renderSaved() {
   const list=products.filter(p=>saved.has(p.id));
@@ -304,7 +305,7 @@ function renderMap() {
   for (let r=0;r<layout.rows;r++) for (let c=0;c<layout.cols;c++) labels.push(String.fromCharCode(65+r)+(c+1));
   const target = p?.shelf;
   const canRoute = directions && p && labels.includes(target);
-  const editAction = !edit && state.role === 'owner' ? component('shared/edit-map-button') : '';
+  const editAction = !edit && !directions && state.role === 'owner' ? component('shared/edit-map-button') : '';
   let route = '', details = '';
   if (edit) {
     details = component('shared/map-controls', {
@@ -351,6 +352,15 @@ function renderProfile() {
   if(!edit)return component("screens/profile", { header: header('Thông tin cá nhân'), values: [['Họ tên',state.profile.name],['Số điện thoại',state.profile.phone]].map(([k,v])=>component("shared/profile-value", { label: k, value: escapeHTML(v) })).join(''), editButton: primary('Chỉnh sửa thông tin','go','data-page="profile-edit"') });
   return component("screens/profile-edit", { header: header('Chỉnh sửa thông tin'), nameField: field('name','Họ tên',state.profile.name), phoneField: field('phone','Số điện thoại',state.profile.phone,{type:'tel',extra:'readonly aria-describedby="profile-phone-hint"'}) });
 }
+function renderChangePassword(){
+  if(!Auth.current())return header('Đổi mật khẩu')+empty('Vui lòng đăng nhập','Đăng nhập để đổi mật khẩu tài khoản.',primary('Đăng nhập','go','data-page="login"'));
+  return component('screens/change-password',{
+    header:header('Đổi mật khẩu'),
+    currentField:field('currentPassword','Mật khẩu hiện tại','',{type:'password',extra:'autocomplete="current-password"'}),
+    passwordField:field('password','Mật khẩu mới','',{type:'password',extra:'minlength="6" autocomplete="new-password"'}),
+    confirmField:field('confirm','Xác nhận mật khẩu mới','',{type:'password',extra:'minlength="6" autocomplete="new-password"'})
+  });
+}
 function renderAuth() {
   const page=state.page;
   if(page==='reset-success')return component("screens/reset-success", { header: header('Đổi mật khẩu'), checkIcon: icon('check'), loginButton: primary('Đăng nhập','go','data-page="login"') });
@@ -363,7 +373,7 @@ function render() {
   if(saleCameraStream)stopSaleCamera();
   saveData();
   if(state.role!=='owner'&&state.page==='sales')stopSaleCamera();
-  const functions={home:renderHome,reports:renderReports,search:renderSearch,product:renderProduct,account:renderAccount,saved:renderSaved,manage:renderManage,inventory:renderInventory,sales:renderSales,scanner:renderScanner,'sale-edit':renderSaleEdit,edit:renderEdit,add:renderEdit,map:renderMap,'map-edit':renderMap,history:renderHistory,profile:renderProfile,'profile-edit':renderProfile,login:renderAuth,register:renderAuth,forgot:renderAuth,otp:renderAuth,reset:renderAuth,'reset-success':renderAuth,customers:()=>`${header('Quản lý khách hàng')}${empty('Chưa có khách hàng','Khách hàng sẽ xuất hiện tại đây khi có thông tin được ghi nhận.')}`};
+  const functions={home:renderHome,reports:renderReports,search:renderSearch,product:renderProduct,account:renderAccount,saved:renderSaved,manage:renderManage,inventory:renderInventory,sales:renderSales,scanner:renderScanner,'sale-edit':renderSaleEdit,edit:renderEdit,add:renderEdit,map:renderMap,'map-edit':renderMap,history:renderHistory,profile:renderProfile,'profile-edit':renderProfile,'change-password':renderChangePassword,login:renderAuth,register:renderAuth,forgot:renderAuth,otp:renderAuth,reset:renderAuth,'reset-success':renderAuth,customers:()=>`${header('Quản lý khách hàng')}${empty('Chưa có khách hàng','Khách hàng sẽ xuất hiện tại đây khi có thông tin được ghi nhận.')}`};
   if (state.page === 'map-edit' && state.role !== 'owner') {
     state.page = 'map';
     state.mapMode = 'overview';
@@ -573,7 +583,7 @@ document.addEventListener('submit',async event=>{
   if(type==='feedback'){
     const p=currentProduct();reports.unshift({id:`report-${Date.now()}`,product:p.id,name:p.name,reason:data.reason,day:'Hôm nay',time:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),done:false,detail:data.detail.trim()});saveData();$('#modal').close();toast('Chúng tôi đã nhận được báo cáo từ bạn');return;
   }
-  if(['profile','login','register','forgot','otp','reset'].includes(type)) {
+  if(['profile','login','register','forgot','otp','reset','change-password'].includes(type)) {
     if(form.dataset.busy)return;
     form.dataset.busy='true';
     const submit=form.querySelector('[type=submit]');
@@ -591,6 +601,7 @@ document.addEventListener('submit',async event=>{
       }
       if(type==='forgot'){const number=Auth.requestReset(data.phone);go('otp',{resetPhone:number});}
       if(type==='otp'){Auth.verify(Array.from({length:6},(_,i)=>data[`digit${i}`]).join(''));go('reset');}
+      if(type==='change-password'){await Auth.changePassword(data);if(state.page===origin){go('account');toast('Đã đổi mật khẩu thành công');}}
       if(type==='reset'){await Auth.reset(data.password,data.confirm);if(state.page===origin)go('reset-success');}
     } catch(error) {
       if(form.isConnected){if(errorBox)errorBox.textContent=error.message;else toast(error.message);}

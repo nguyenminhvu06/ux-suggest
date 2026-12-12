@@ -353,6 +353,10 @@
       "passed": true
     },
     {
+      "name": "Direct page entry: doimatkhau.html",
+      "passed": true
+    },
+    {
       "name": "Component cache contains only HTML fragments",
       "passed": true
     },

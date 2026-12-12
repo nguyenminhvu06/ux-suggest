@@ -37,6 +37,15 @@ const result=await run(`(async()=>{
   await submit('login',{phone:'0922222222',password:'other123'});ok('Other account unaffected',state.profile.name==='Test B');
   ok('No plaintext passwords stored',JSON.parse(localStorage.accounts).every(a=>a.passwordHash&&a.salt&&!a.password));
   ok('Login has no role picker',!document.querySelector('[name=role]'));
+  go('account');ok('Signed-in customer sees change-password settings',!!document.querySelector('[data-page=change-password]'));
+  await submit('change-password',{currentPassword:'incorrect',password:'changed123',confirm:'changed123'});ok('Change password rejects wrong current password',state.page==='change-password'&&!!document.querySelector('#form-error').textContent);
+  await submit('change-password',{currentPassword:'other123',password:'other123',confirm:'other123'});ok('Change password rejects same password',state.page==='change-password');
+  await submit('change-password',{currentPassword:'other123',password:'changed123',confirm:'mismatch'});ok('Change password rejects mismatched confirmation',state.page==='change-password');
+  await submit('change-password',{currentPassword:'other123',password:'changed123',confirm:'changed123'});ok('Change password succeeds and keeps session',state.page==='account'&&Auth.current().phone==='0922222222');
+  await submit('login',{phone:'0922222222',password:'other123'});ok('Previous password invalid after change',state.page==='login');
+  await submit('login',{phone:'0922222222',password:'changed123'});ok('Changed password logs in',state.page==='account');
+  Auth.logout();applyAccount(null);go('account');ok('Guest has no change-password item',!document.querySelector('#screen [data-page=change-password]'));
+  let denied=false;try{await Auth.changePassword({currentPassword:'changed123',password:'x123456',confirm:'x123456'})}catch{denied=true}ok('Guest cannot change password',denied);
   return checks;
  }finally{if(original===null)localStorage.removeItem('accounts');else localStorage.setItem('accounts',original);if(session===null)localStorage.removeItem('ux-account-id');else localStorage.setItem('ux-account-id',session);applyAccount(await Auth.init());go('home');}
 })()`);

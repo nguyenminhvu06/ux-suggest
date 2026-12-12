@@ -54,6 +54,7 @@ window.COMPONENT_FILES = [
   "shared/otp-input",
   "screens/otp",
   "screens/auth",
+  "screens/change-password",
   "screens/inventory",
   "screens/sales",
   "screens/scanner",

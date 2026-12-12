@@ -86,5 +86,41 @@
   {
     "name": "Login has no role picker",
     "passed": true
+  },
+  {
+    "name": "Signed-in customer sees change-password settings",
+    "passed": true
+  },
+  {
+    "name": "Change password rejects wrong current password",
+    "passed": true
+  },
+  {
+    "name": "Change password rejects same password",
+    "passed": true
+  },
+  {
+    "name": "Change password rejects mismatched confirmation",
+    "passed": true
+  },
+  {
+    "name": "Change password succeeds and keeps session",
+    "passed": true
+  },
+  {
+    "name": "Previous password invalid after change",
+    "passed": true
+  },
+  {
+    "name": "Changed password logs in",
+    "passed": true
+  },
+  {
+    "name": "Guest has no change-password item",
+    "passed": true
+  },
+  {
+    "name": "Guest cannot change password",
+    "passed": true
   }
 ]

@@ -29,4 +29,5 @@ html,body{height:100%;overflow:hidden}body{padding:0}#app{height:100dvh}.app-she
 .sale-suggestion{display:flex;align-items:center;gap:12px}.sale-suggestion img{width:36px;height:40px;object-fit:contain;flex-shrink:0}.sale-suggestion span{min-width:0;overflow-wrap:anywhere}
 .sale-card-product{display:flex;align-items:center;gap:12px}.sale-card-image{width:62px;height:76px;flex:0 0 62px;display:grid;place-items:center;border-radius:10px;background:var(--soft)}.sale-card-image img{width:48px;height:58px;object-fit:contain}.sale-card-content{flex:1;min-width:0}.sale-card-footer span{min-width:0;overflow-wrap:anywhere}
 .sale-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.sale-list-heading[hidden]{display:none}.sale-list-heading h2{margin:0;font-size:15px;line-height:22px}.sale-clear-button{padding:8px 0 8px 8px;color:var(--danger);font-size:12px;white-space:nowrap}
+.change-password-form{margin-top:24px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
