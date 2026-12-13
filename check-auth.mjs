@@ -41,7 +41,9 @@ const result=await run(`(async()=>{
   await submit('change-password',{currentPassword:'incorrect',password:'changed123',confirm:'changed123'});ok('Change password rejects wrong current password',state.page==='change-password'&&!!document.querySelector('#form-error').textContent);
   await submit('change-password',{currentPassword:'other123',password:'other123',confirm:'other123'});ok('Change password rejects same password',state.page==='change-password');
   await submit('change-password',{currentPassword:'other123',password:'changed123',confirm:'mismatch'});ok('Change password rejects mismatched confirmation',state.page==='change-password');
-  await submit('change-password',{currentPassword:'other123',password:'changed123',confirm:'changed123'});ok('Change password succeeds and keeps session',state.page==='account'&&Auth.current().phone==='0922222222');
+  await submit('change-password',{currentPassword:'other123',password:'changed123',confirm:'changed123'});ok('Change password succeeds and keeps session',state.page==='reset-success'&&Auth.current().phone==='0922222222');
+  ok('Signed-in success closes to account',document.querySelector('.success-page [data-page=account]')?.textContent==='Đóng'&&!document.querySelector('.success-page [data-page=login]'));
+  document.querySelector('.success-page [data-page=account]').click();ok('Closing success returns to account',state.page==='account'&&Auth.current().phone==='0922222222');
   await submit('login',{phone:'0922222222',password:'other123'});ok('Previous password invalid after change',state.page==='login');
   await submit('login',{phone:'0922222222',password:'changed123'});ok('Changed password logs in',state.page==='account');
   Auth.logout();applyAccount(null);go('account');ok('Guest has no change-password item',!document.querySelector('#screen [data-page=change-password]'));

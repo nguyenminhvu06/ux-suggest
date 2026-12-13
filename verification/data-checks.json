@@ -44,15 +44,7 @@
     "passed": true
   },
   {
-    "name": "Reset available without login",
-    "passed": true
-  },
-  {
-    "name": "Reset requires confirmation",
-    "passed": true
-  },
-  {
-    "name": "Cancel leaves data unchanged",
+    "name": "Account hides data reset",
     "passed": true
   }
 ]

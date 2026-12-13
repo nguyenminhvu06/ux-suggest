@@ -128,15 +128,15 @@ Khung app cao đúng `100dvh`, kể cả khi xem trên desktop. Nội dung `#scr
 ## Quản lý số lượng
 
 - `inventory.js` chuyển dữ liệu cũ sang `shelfQty`, `warehouseQty`, `updatedAt`, giữ các dữ liệu còn lại. Cờ `stock` là giá trị dẫn xuất, không còn lựa chọn Còn/Hết hàng thủ công.
-- Chủ cửa hàng chỉnh thông tin, mã vạch, tồn kệ/kho và vị trí trong một form Quản lý sản phẩm. Số lượng nhập trực tiếp; không có nút Nhập kho/Bổ sung kệ, không bắt nhập lý do. Thay đổi tồn vẫn được ghi lịch sử tự động.
+- Chủ cửa hàng chỉnh thông tin, mã vạch, tồn kệ/kho và vị trí trong một form Quản lý sản phẩm. Số lượng nhập trực tiếp; không có nút Nhập kho/Bổ sung kệ, không bắt nhập lý do. Bấm Cập nhật áp dụng trực tiếp; không lưu lịch sử chỉnh sửa và không có hoàn tác.
 - Bán hàng là chức năng độc lập (`page/banhang.html`), có tab riêng trên thanh điều hướng chủ cửa hàng (thay Đã lưu; khách vẫn có Đã lưu). Quét camera liên tục bằng BarcodeDetector nếu hỗ trợ, hoặc tìm/chọn sản phẩm; thêm trùng tăng số bán. Nguồn Kệ/Kho/Kệ và kho giữ riêng từng dòng.
 - Mã quét phải khớp trường mã vạch đã khai báo ở Quản lý sản phẩm. Không bịa mã EAN cho dữ liệu mẫu; cần khai báo mã trên bao bì thật trước khi thử camera. Camera dừng khi thoát màn hoặc xác nhận bán. Quyền camera và BarcodeDetector tùy thiết bị/HTTPS; chưa kiểm chứng quét bao bì thật trên thiết bị người dùng.
 - Chuyển hàng từ kho ra kệ được ghi bằng cách cập nhật số thực tế ở hai ô tồn trong form sản phẩm và lưu cùng lúc.
 - Lượt bán chứa nhiều sản phẩm, mỗi sản phẩm một dòng: tổng bán, nguồn Kệ/Kho/Kệ và kho. Nguồn kết hợp nhập phần kho, phần kệ tự tính. Mặc định lấy từ kệ.
 - Xác nhận kiểm tra toàn bộ lượt trước khi lưu một snapshot localStorage. Không trừ dở dang nếu một dòng không hợp lệ. Không chấp nhận số âm, số lẻ, ô trống hay số vượt tồn nguồn.
-- Lịch sử lưu số trước/sau, người ghi nhận, thời gian. Hoàn tác chỉ khi sản phẩm chưa có biến động tiếp theo, ngăn ghi đè tồn mới.
+- Chỉ lưu trạng thái sản phẩm hiện tại và thời điểm cập nhật gần nhất. Dữ liệu lịch sử chỉnh sửa cũ được loại bỏ khi tải; đường dẫn lịch sử cũ chuyển sang Quản lý sản phẩm.
 - Chi tiết khách hiển thị số kệ, kho và thời gian cập nhật. Kệ trống/kho còn hiển thị Còn trong kho, không coi là sẵn trên kệ. Chưa tích hợp POS/thu tiền. Quét bán hàng dùng camera trình duyệt khi được hỗ trợ; tìm bằng tên là đường thay thế. Không giữ hàng/trừ tồn khi chỉ xem sản phẩm.
-- Kiểm tra `check-inventory.mjs`: 13 trường hợp luồng browser và nghiệp vụ, kết quả `verification/inventory-checks.json`.
+- Kiểm tra `node check-inventory.mjs`: 11 trường hợp nghiệp vụ chạy bằng Node, gồm cập nhật trực tiếp không ghi lịch sử, bán hàng, phân quyền, tính nguyên vẹn khi lỗi và chuyển dữ liệu cũ.
 - Giới hạn localStorage: không khóa giao dịch giữa nhiều tab/thiết bị; muốn vận hành nhiều thu ngân cần backend có giao dịch và kiểm soát đồng thời.
 
 ## Giới hạn

@@ -51,12 +51,12 @@ window.Shelves=(()=>{
   }
   const faces=s=>s.faceCount===1?['A']:['A','B'];
   const floors=(s,face)=>face==='B'?s.floorsB:s.floorsA;
-  function target(s,face){
+  function target(s,face,gap=2){
     const r=rect(s);
-    if(s.rotation===90)return {x:s.x,y:face==='B'?r.bottom+2:r.top-2};
-    if(s.rotation===270)return {x:s.x,y:face==='B'?r.top-2:r.bottom+2};
+    if(s.rotation===90)return {x:s.x,y:face==='B'?r.bottom+gap:r.top-gap};
+    if(s.rotation===270)return {x:s.x,y:face==='B'?r.top-gap:r.bottom+gap};
     const right=s.rotation===180?face!=='B':face==='B';
-    return {x:right?r.right+2:r.left-2,y:s.y};
+    return {x:right?r.right+gap:r.left-gap,y:s.y};
   }
   function migrate(data){
     const legacy=!Array.isArray(data.shelves);

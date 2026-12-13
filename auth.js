@@ -7,6 +7,7 @@ window.Auth = (() => {
   const phone = value => String(value || '').replace(/\s/g, '');
   let resetPhone = null;
   let verifiedPhone = null;
+  const invalid = (message,fields,relatedFields=fields) => Object.assign(new Error(message),{fields,relatedFields});
   function read() {
     let value;
     try { value = JSON.parse(localStorage.getItem(KEY) || '[]'); }
@@ -20,11 +21,11 @@ window.Auth = (() => {
   }
   function validatePhone(value) {
     const result = phone(value);
-    if (!/^0\d{9}$/.test(result)) throw new Error('Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng 0.');
+    if (!/^0\d{9}$/.test(result)) throw invalid('Nhập số điện thoại gồm 10 chữ số, bắt đầu bằng 0.',['phone']);
     return result;
   }
   function validatePassword(value) {
-    if (typeof value !== 'string' || value.length < 6) throw new Error('Mật khẩu phải có ít nhất 6 ký tự.');
+    if (typeof value !== 'string' || value.length < 6) throw invalid('Mật khẩu phải có ít nhất 6 ký tự.',['password']);
   }
   async function hash(password, salt) {
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
@@ -68,11 +69,11 @@ window.Auth = (() => {
   async function register(data) {
     const number = validatePhone(data.phone);
     const name = String(data.name || '').trim();
-    if (!name) throw new Error('Nhập họ tên của bạn.');
-    if (read().some(a=>a.phone===number)) throw new Error('Số điện thoại đã được đăng ký. Hãy đăng nhập hoặc khôi phục mật khẩu.');
+    if (!name) throw invalid('Nhập họ tên của bạn.',['name']);
+    if (read().some(a=>a.phone===number)) throw invalid('Số điện thoại đã được đăng ký. Hãy đăng nhập hoặc khôi phục mật khẩu.',['phone']);
     const credentials = await passwordData(data.password);
     const accounts = read();
-    if (accounts.some(a=>a.phone===number)) throw new Error('Số điện thoại đã được đăng ký.');
+    if (accounts.some(a=>a.phone===number)) throw invalid('Số điện thoại đã được đăng ký.',['phone']);
     const account = {id:crypto.randomUUID(),name,phone:number,email:'',role:'customer',...credentials};
     save([...accounts,account]);
     return signIn(account);
@@ -80,7 +81,7 @@ window.Auth = (() => {
   async function login(data) {
     const number = validatePhone(data.phone);
     const account = read().find(a=>a.phone===number);
-    if (!account || await hash(data.password,account.salt) !== account.passwordHash) throw new Error('Số điện thoại hoặc mật khẩu chưa đúng.');
+    if (!account || await hash(data.password,account.salt) !== account.passwordHash) throw invalid('Số điện thoại hoặc mật khẩu chưa đúng.',['phone','password']);
     return signIn(account);
   }
   function logout() {
@@ -90,18 +91,18 @@ window.Auth = (() => {
   function requestReset(number) {
     resetPhone = verifiedPhone = null;
     number = validatePhone(number);
-    if (!read().some(a=>a.phone===number)) throw new Error('Số điện thoại chưa được đăng ký.');
+    if (!read().some(a=>a.phone===number)) throw invalid('Số điện thoại chưa được đăng ký.',['phone']);
     resetPhone = number;
     return number;
   }
   function verify(code) {
     if (!resetPhone) throw new Error('Hãy nhập số điện thoại cần khôi phục trước.');
-    if (code !== '111111') throw new Error('Mã xác thực chưa đúng. Vui lòng kiểm tra và nhập lại.');
+    if (code !== '111111') throw invalid('Mã xác thực chưa đúng. Vui lòng kiểm tra và nhập lại.',Array.from({length:6},(_,i)=>'digit'+i));
     verifiedPhone = resetPhone;
   }
   async function reset(password, confirmation) {
     if (!verifiedPhone) throw new Error('Bạn cần xác thực OTP trước khi đổi mật khẩu.');
-    if (password !== confirmation) throw new Error('Hai mật khẩu chưa trùng khớp.');
+    if (password !== confirmation) throw invalid('Hai mật khẩu chưa trùng khớp.',['confirm'],['password','confirm']);
     const number = verifiedPhone;
     const credentials = await passwordData(password);
     const accounts = read();
@@ -115,9 +116,9 @@ window.Auth = (() => {
     const active=current();
     if(!active)throw new Error('Vui lòng đăng nhập để đổi mật khẩu.');
     const account=read().find(a=>a.id===active.id);
-    if(!account || await hash(data.currentPassword,account.salt)!==account.passwordHash)throw new Error('Mật khẩu hiện tại chưa đúng.');
-    if(data.password!==data.confirm)throw new Error('Hai mật khẩu mới chưa trùng khớp.');
-    if(data.password===data.currentPassword)throw new Error('Mật khẩu mới phải khác mật khẩu hiện tại.');
+    if(!account || await hash(data.currentPassword,account.salt)!==account.passwordHash)throw invalid('Mật khẩu hiện tại chưa đúng.',['currentPassword']);
+    if(data.password!==data.confirm)throw invalid('Hai mật khẩu mới chưa trùng khớp.',['confirm'],['password','confirm']);
+    if(data.password===data.currentPassword)throw invalid('Mật khẩu mới phải khác mật khẩu hiện tại.',['password'],['currentPassword','password']);
     const credentials=await passwordData(data.password);
     const accounts=read(),index=accounts.findIndex(a=>a.id===active.id);
     if(current()?.id!==active.id||index<0)throw new Error('Phiên đăng nhập đã thay đổi. Vui lòng thử lại.');
@@ -128,7 +129,7 @@ window.Auth = (() => {
     const account = current();
     if (!account) throw new Error('Vui lòng đăng nhập để cập nhật thông tin.');
     const name = String(data.name || '').trim();
-    if (!name) throw new Error('Nhập họ tên của bạn.');
+    if (!name) throw invalid('Nhập họ tên của bạn.',['name']);
     const accounts = read();
     const index = accounts.findIndex(a=>a.id===account.id);
     if(index<0)throw new Error('Tài khoản không còn tồn tại. Vui lòng đăng nhập lại.');

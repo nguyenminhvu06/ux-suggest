@@ -22,9 +22,7 @@ try{
  ok('History persists',historyItems.length===2&&historyItems[0].id==='omo');
  ok('Saved products and map persist',saved.has('vina')&&state.rows===4);
  go('history');document.querySelector('[data-action=clear-history]').click();loadData();ok('Clear history persists',historyItems.length===0);
- go('account');ok('Reset available without login',state.role==='guest'&&!!document.querySelector('[data-action=reset-data]'));
- document.querySelector('[data-action=reset-data]').click();ok('Reset requires confirmation',document.querySelector('dialog').open&&!!document.querySelector('[data-action=confirm-reset-data]'));
- document.querySelector('[data-action=close-modal]').click();ok('Cancel leaves data unchanged',products[0].price===12345);
+ go('account');ok('Account hides data reset',state.role==='guest'&&!document.querySelector('[data-action=reset-data]'));
  return checks;
 }finally{
  for(const [key,value] of [['ux-store-data-v1',original.data],['accounts',original.accounts]]){if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}

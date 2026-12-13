@@ -1,122 +1,16 @@
-[
-  {
-    "name": "Owner has management label and no duplicate inventory menu",
-    "passed": true
-  },
-  {
-    "name": "Product management opens product list",
-    "passed": true
-  },
-  {
-    "name": "Product editor has quantities without reason field",
-    "passed": true
-  },
-  {
-    "name": "Quantity adjustment saves without typing a reason",
-    "passed": true
-  },
-  {
-    "name": "Multi-product failure is atomic",
-    "passed": true
-  },
-  {
-    "name": "Sales is independent root page",
-    "passed": true
-  },
-  {
-    "name": "Search suggestion adds directly without select",
-    "passed": true
-  },
-  {
-    "name": "Repeated product increments quantity instead of duplicating",
-    "passed": true
-  },
-  {
-    "name": "List cards are summaries only",
-    "passed": true
-  },
-  {
-    "name": "Both sources show two compact quantity inputs",
-    "passed": true
-  },
-  {
-    "name": "Save edit returns to list",
-    "passed": true
-  },
-  {
-    "name": "Back discards quantity draft",
-    "passed": true
-  },
-  {
-    "name": "Shared scanner has its own page",
-    "passed": true
-  },
-  {
-    "name": "Sales scan stays on scanner",
-    "passed": true
-  },
-  {
-    "name": "Back returns to sales list",
-    "passed": true
-  },
-  {
-    "name": "Compact card stays within content width",
-    "passed": true
-  },
-  {
-    "name": "Split sale subtracts each source",
-    "passed": true
-  },
-  {
-    "name": "Sale creates history and clears draft",
-    "passed": true
-  },
-  {
-    "name": "Undo restores stock",
-    "passed": true
-  },
-  {
-    "name": "Receive adds warehouse",
-    "passed": true
-  },
-  {
-    "name": "Transfer preserves total",
-    "passed": true
-  },
-  {
-    "name": "Count requires reason",
-    "passed": true
-  },
-  {
-    "name": "Customer sees warehouse-only state",
-    "passed": true
-  },
-  {
-    "name": "Customer cannot mutate inventory",
-    "passed": true
-  },
-  {
-    "name": "Quantities and movements survive reload",
-    "passed": true
-  },
-  {
-    "name": "History screen renders",
-    "passed": true
-  },
-  {
-    "name": "List heading shows product count",
-    "passed": true
-  },
-  {
-    "name": "Clear all requires confirmation",
-    "passed": true
-  },
-  {
-    "name": "Cancel keeps sales list",
-    "passed": true
-  },
-  {
-    "name": "Clear all empties list without changing inventory",
-    "passed": true
-  }
-]
+{
+  "passed": 11,
+  "checks": [
+    "Migration discards legacy edit history and preserves current product metadata",
+    "An edit directly sets quantities without a reason or history entry",
+    "Repeated edits keep only the latest quantities",
+    "Sales still deduct the exact shelf and warehouse amounts without edit history",
+    "A failing multi-product sale leaves every original product unchanged",
+    "Receiving and replenishing still update their intended stock sources",
+    "Customer roles cannot edit stock",
+    "Invalid quantities remain rejected and identify the right input",
+    "Stopped products cannot be sold",
+    "Edit history removal preserves customer lists, requests, and search history",
+    "Existing saved data migrates and persists latest stock without legacy logs"
+  ]
+}

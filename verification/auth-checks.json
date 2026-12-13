@@ -108,6 +108,14 @@
     "passed": true
   },
   {
+    "name": "Signed-in success closes to account",
+    "passed": true
+  },
+  {
+    "name": "Closing success returns to account",
+    "passed": true
+  },
+  {
     "name": "Previous password invalid after change",
     "passed": true
   },
