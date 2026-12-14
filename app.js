@@ -236,6 +236,12 @@ function searchResultsHTML() {
 function renderSearch() {
   return component('screens/search',{header:shoppingHeader('Kết quả tìm kiếm'),searchBox:searchBox(state.query),filters:filters(),results:searchResultsHTML()});
 }
+function updateSearchQuery(value) {
+  state.query=value;
+  const results=$('#search-results');
+  if(results)results.innerHTML=searchResultsHTML();
+  history.replaceState({page:state.page},'',pageURL());
+}
 function renderProduct() {
   const p=currentProduct(); if(!productVisible(p))return empty('Sản phẩm hiện không được bán','Vui lòng tìm sản phẩm khác.',primary('Tìm sản phẩm','go','data-page="home"'));
   return component("screens/product", { productId:p.id, feedbackButton:state.role==='owner'?'':UI.render('button',{text:'Không tìm thấy sản phẩm',variant:'secondary',className:'secondary product-feedback',attributes:{'data-action':'feedback'}}), header: shoppingHeader('Chi tiết sản phẩm'), image: p.image, imageAlt: escapeHTML(p.name), name: escapeHTML(p.name), description: escapeHTML(p.description), price: p.price.toLocaleString('vi-VN'), unit: p.unit, stockClass: p.stock?'':'out', stockLabel: Inventory.label(p), pinIcon: icon('pin'), location: position(p), shelfQty:p.shelfQty,warehouseQty:p.warehouseQty,updatedAt:new Date(p.updatedAt).toLocaleString('vi-VN'),mapButton: p.stock?primary(p.shelfQty>0?'Chỉ đường đến sản phẩm':'Xem vị trí kệ','directions',`data-id="${p.id}"`):primary('Tìm sản phẩm khác','go','data-page="home"'), saveButton:state.role==='owner'?'':UI.render('button',{text:saved.has(p.id)&&state.role==='customer'?'Đã lưu':'Lưu',className:'secondary',attributes:{'data-action':'save','aria-label':'Lưu sản phẩm để mua sau','aria-pressed':state.role==='customer'&&saved.has(p.id)}}) });
@@ -854,7 +860,11 @@ document.addEventListener('submit',async event=>{
     }catch(error){showFormError(form,error);}
     return;
   }
-  if(type==='search'){go('search',{query:data.query.trim(),category:'Tất cả'});return;}
+  if(type==='search'){
+    if(state.page==='search')updateSearchQuery(data.query);
+    else go('search',{query:data.query.trim(),category:'Tất cả'});
+    return;
+  }
   if(type==='manage-search'){state.manageQuery=data.query.trim();render();return;}
   if(type==='history-search'){state.historyQuery=data.query.trim();render();return;}
   if(type==='customer-search'){state.customerQuery=data.query.trim();render();return;}
@@ -927,6 +937,9 @@ document.addEventListener('submit',async event=>{
 });
 document.addEventListener('input',event=>{
   updateFormErrorOnInput(event.target);
+  if(state.page==='search'&&event.target.name==='query'&&event.target.closest('[data-form="search"]')){
+    updateSearchQuery(event.target.value);
+  }
   if(event.target.closest('.sale-line')){syncSaleLines();refreshSaleSources();}
   if(event.target.name==='saleSearch'){
     const q=normalize(event.target.value.trim()),list=$('#sale-suggestions');
