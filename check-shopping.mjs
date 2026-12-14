@@ -27,7 +27,7 @@ const checks=await run(`(()=>{
   shopping=[{id:'dutch',quantity:1,picked:false}];invalidateShoppingRoute();go('shopping-route');ok('Out of stock excluded from route',shoppingRoute.stops.length===0&&document.querySelector('.empty'));
   historyItems=Array.from({length:7},(_,i)=>({id:'recent-'+i,name:'Sản phẩm '+i,location:'Kệ A1'}));go('home');
   ok('Home shows only five recent searches',document.querySelectorAll('.history-list .history-row').length===5);
-  ok('Recent searches has All link beside title',document.querySelector('.recent-search-heading h2').textContent==='Tìm kiếm gần đây'&&document.querySelector('.recent-search-heading [data-page=history]').textContent==='Tất cả'&&!document.body.textContent.includes('Xem tất cả lịch sử'));
+  ok('Recently viewed has All link beside title',document.querySelector('.recent-search-heading h2').textContent==='Đã xem gần đây'&&document.querySelector('.recent-search-heading [data-page=history]').textContent==='Tất cả'&&!document.body.textContent.includes('Xem tất cả lịch sử'));
   setRole('guest');go('map');const panel=document.querySelector('.map-summary'),button=panel.nextElementSibling;
   ok('Map summary has spacing before find-product button',button.textContent==='Tìm sản phẩm'&&button.getBoundingClientRect().top-panel.getBoundingClientRect().bottom>=15);
   return checks;
