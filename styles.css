@@ -117,3 +117,5 @@ html,body{height:100%;overflow:hidden}body{padding:0}#app{height:100dvh}.app-she
 @media(prefers-reduced-motion:reduce){.voice-visual[data-state=listening] .voice-waves i{animation:none}}
 .physical-shelf .shelf-face.vertical{transform:translateY(-50%)}
 .physical-shelf .shelf-face.horizontal{transform:translateX(-50%)}
+
+.scanner [data-action="retry-scanner"][hidden]{display:none}

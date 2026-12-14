@@ -336,11 +336,16 @@ let saleCameraStream=null,saleScanTimer=null,saleScanToken=0;
 function stopSaleCamera(){saleScanToken++;clearTimeout(saleScanTimer);saleCameraStream?.getTracks().forEach(track=>track.stop());saleCameraStream=null;const video=$('#sale-camera');if(video)video.srcObject=null;}
 async function startSaleCamera(){
   stopSaleCamera();const token=saleScanToken;
-  const message=$('#sale-scan-message');
+  const message=$('#sale-scan-message'),retry=$('[data-action=retry-scanner]');
+  if(retry)retry.hidden=true;
+  message.textContent='';
   if(!window.BarcodeDetector||!navigator.mediaDevices?.getUserMedia){message.textContent=scanningProductForm()?'Thiết bị chưa hỗ trợ quét mã. Quay lại form để nhập mã vạch thủ công.':'Thiết bị chưa hỗ trợ quét mã. Hãy tìm và thêm sản phẩm bằng tên.';return;}
   try{
     const formats=await BarcodeDetector.getSupportedFormats();
-    const detector=new BarcodeDetector({formats:formats.filter(f=>['ean_13','ean_8','code_128','qr_code'].includes(f))});
+    if(token!==saleScanToken||state.page!=='scanner')return;
+    const supported=formats.filter(f=>['ean_13','ean_8','code_128','qr_code'].includes(f));
+    if(!supported.length){message.textContent=scanningProductForm()?'Thiết bị chưa hỗ trợ định dạng mã này. Quay lại form để nhập mã vạch thủ công.':'Thiết bị chưa hỗ trợ định dạng mã này. Quay lại để tìm sản phẩm bằng tên.';return;}
+    const detector=new BarcodeDetector({formats:supported});
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
     if(token!==saleScanToken||state.page!=='scanner'){stream.getTracks().forEach(t=>t.stop());return;}
     saleCameraStream=stream;const video=$('#sale-camera');video.srcObject=stream;message.textContent='';await video.play();
@@ -360,7 +365,11 @@ async function startSaleCamera(){
       if(token===saleScanToken)saleScanTimer=setTimeout(scan,250);
     }
     scan();
-  }catch{stopSaleCamera();if(message.isConnected)message.textContent=scanningProductForm()?'Không thể mở camera. Cho phép truy cập camera hoặc quay lại form để nhập mã vạch thủ công.':'Không thể mở camera. Cho phép truy cập camera hoặc tìm sản phẩm bằng tên.';}
+  }catch{
+    if(token!==saleScanToken||state.page!=='scanner')return;
+    stopSaleCamera();
+    if(message.isConnected){message.textContent=scanningProductForm()?'Không thể mở camera. Cho phép truy cập camera hoặc quay lại form để nhập mã vạch thủ công.':'Không thể mở camera. Cho phép truy cập camera hoặc tìm sản phẩm bằng tên.';if(retry)retry.hidden=false;}
+  }
 }
 function saleLineHTML(line){
   const p=products.find(p=>p.id===line.id);if(!p)return '';
